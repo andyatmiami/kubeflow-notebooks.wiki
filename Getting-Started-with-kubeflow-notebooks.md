@@ -283,7 +283,7 @@ workspace.kubeflow.org/jupyterlab-workspace created
 ⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
 - See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
 
-For now - most reliable to simply apply the files individually (as no `kustomize` transformations are leveraged)
+For now - most reliable to simply delete the files individually (as no `kustomize` transformations are leveraged) - in the opposite order in which they were created.
 
 `➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspace.yaml`
 ```

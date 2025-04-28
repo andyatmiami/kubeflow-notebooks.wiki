@@ -423,3 +423,6 @@ Content-Length: 1803
 	]
 }
 ```
+
+ℹ️ For anyone familiar with [Bruno](https://www.usebruno.com) - here is a very simply Bruno Collection that exposes all currently supported APIs:
+- [Kubeflow Notebooks 2.0.json](https://github.com/user-attachments/files/19948572/Kubeflow.Notebooks.2.0.json)

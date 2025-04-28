@@ -210,6 +210,8 @@ api		cmd		DEVELOPMENT.md	Dockerfile	go.sum		internal	PROJECT		test
 bin		config		devenv		go.mod		hack		Makefile	README.md	tilt.dockerfile
 ```
 
+## Applying manifests
+
 `➜ controller/ git:(al-pragliola-tilt-integration) $ gmake`
 ```
 /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
@@ -246,13 +248,64 @@ v0.33.22, built 2025-01-03
 
 ![image](https://github.com/user-attachments/assets/3343c28f-7c6b-47f2-92fc-e99fa94a9e71)
 
-⚠️ ⚠️ ⚠️ ⚠️ 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples | kubectl apply -f -`
+⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
+- See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
+
+For now - most reliable to simply apply the files individually (as no `kustomize` transformations are leveraged)
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_service_account.yaml `
 ```
 serviceaccount/default-editor created
-persistentvolumeclaim/workspace-data-pvc created
-persistentvolumeclaim/workspace-home-pvc created
-workspacekind.kubeflow.org/jupyterlab created
-The Workspace "jupyterlab-workspace" is invalid: spec.kind: Invalid value: "jupyterlab": workspace kind "jupyterlab" not found
 ```
 
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_data_pvc.yaml`
+```
+persistentvolumeclaim/workspace-data-pvc created
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_home_pvc.yaml`
+```
+persistentvolumeclaim/workspace-home-pvc created
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/jupyterlab_v1beta1_workspacekind.yaml`
+```
+workspacekind.kubeflow.org/jupyterlab created
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/jupyterlab_v1beta1_workspace.yaml`
+```
+workspace.kubeflow.org/jupyterlab-workspace created
+```
+
+## Deleting manifests
+
+⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
+- See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
+
+For now - most reliable to simply apply the files individually (as no `kustomize` transformations are leveraged)
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspace.yaml`
+```
+workspace.kubeflow.org "jupyterlab-workspace" deleted
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspacekind.yaml`
+```
+workspacekind.kubeflow.org "jupyterlab" deleted
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_home_pvc.yaml`
+```
+persistentvolumeclaim "workspace-home-pvc" deleted
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_data_pvc.yaml`
+```
+persistentvolumeclaim "workspace-data-pvc" deleted
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_service_account.yaml`
+```
+serviceaccount "default-editor" deleted
+```

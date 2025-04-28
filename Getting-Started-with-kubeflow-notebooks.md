@@ -196,6 +196,8 @@ local-path-storage   replicaset.apps/local-path-provisioner-7dc846544d    1     
 
 # `notebooks-v2` Development
 
+## Controller
+
 `➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ git status`
 ```
 On branch al-pragliola-tilt-integration
@@ -210,7 +212,7 @@ api		cmd		DEVELOPMENT.md	Dockerfile	go.sum		internal	PROJECT		test
 bin		config		devenv		go.mod		hack		Makefile	README.md	tilt.dockerfile
 ```
 
-## Applying manifests
+### Applying manifests
 
 `➜ controller/ git:(al-pragliola-tilt-integration) $ gmake`
 ```
@@ -272,7 +274,7 @@ workspace.kubeflow.org/jupyterlab-workspace created
 
 
 
-## Deleting manifests
+### Deleting manifests
 
 ⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
 - See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
@@ -294,4 +296,32 @@ workspacekind.kubeflow.org "jupyterlab" deleted
 serviceaccount "default-editor" deleted
 persistentvolumeclaim "workspace-data-pvc" deleted
 persistentvolumeclaim "workspace-home-pvc" deleted
+```
+
+## Backend
+
+
+`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/backend; ls`
+```
+api		cmd		Dockerfile	go.mod		go.sum		internal	Makefile	openapi		README.md
+```
+
+`➜ backend/ git:(al-pragliola-tilt-integration) $ gmake build`
+```
+go fmt ./...
+go vet ./...
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
+go build -o bin/backend cmd/main.go
+```
+
+`➜ backend/ git:(al-pragliola-tilt-integration) $ gmake run`
+```
+go fmt ./...
+go vet ./...
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
+go run ./cmd/main.go --port=4000
+time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting manager"
+time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting server" addr=:4000
 ```

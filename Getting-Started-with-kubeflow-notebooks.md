@@ -325,3 +325,101 @@ go run ./cmd/main.go --port=4000
 time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting manager"
 time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting server" addr=:4000
 ```
+
+`➜ ~/ $ curl -i localhost:4000/api/v1/workspaces`
+```
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: *
+Content-Type: application/json
+Date: Mon, 28 Apr 2025 19:49:22 GMT
+Content-Length: 1803
+
+{
+	"data": [
+		{
+			"name": "jupyterlab-workspace",
+			"namespace": "default",
+			"workspaceKind": {
+				"name": "jupyterlab",
+				"missing": false,
+				"icon": {
+					"url": "/workspaces/backend/api/v1/workspacekinds/jupyterlab/assets/icon"
+				},
+				"logo": {
+					"url": "/workspaces/backend/api/v1/workspacekinds/jupyterlab/assets/logo"
+				}
+			},
+			"deferUpdates": false,
+			"paused": false,
+			"pausedTime": 0,
+			"pendingRestart": false,
+			"state": "Running",
+			"stateMessage": "Workspace is running",
+			"podTemplate": {
+				"podMetadata": {
+					"labels": {},
+					"annotations": {}
+				},
+				"volumes": {
+					"home": {
+						"pvcName": "workspace-home-pvc",
+						"mountPath": "/home/jovyan",
+						"readOnly": false
+					},
+					"data": [
+						{
+							"pvcName": "workspace-data-pvc",
+							"mountPath": "/data/my-data",
+							"readOnly": false
+						}
+					]
+				},
+				"options": {
+					"imageConfig": {
+						"current": {
+							"id": "jupyterlab_scipy_190",
+							"displayName": "jupyter-scipy:v1.9.0",
+							"description": "JupyterLab, with SciPy Packages",
+							"labels": [
+								{
+									"key": "python_version",
+									"value": "3.11"
+								}
+							]
+						}
+					},
+					"podConfig": {
+						"current": {
+							"id": "tiny_cpu",
+							"displayName": "Tiny CPU",
+							"description": "Pod with 0.1 CPU, 128 Mb RAM",
+							"labels": [
+								{
+									"key": "cpu",
+									"value": "100m"
+								},
+								{
+									"key": "memory",
+									"value": "128Mi"
+								}
+							]
+						}
+					}
+				}
+			},
+			"activity": {
+				"lastActivity": 0,
+				"lastUpdate": 0
+			},
+			"services": [
+				{
+					"httpService": {
+						"displayName": "JupyterLab",
+						"httpPath": "/workspace/default/jupyterlab-workspace/jupyterlab/"
+					}
+				}
+			]
+		}
+	]
+}
+```

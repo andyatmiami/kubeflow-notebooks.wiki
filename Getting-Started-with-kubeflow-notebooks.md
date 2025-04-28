@@ -1,1 +1,249 @@
-Welcome to the kubeflow-notebooks wiki!
+⚠️ As of Monday, April 28th, 2025 - the following PR is not yet merged to `main` in `kubeflow/notebooks`
+- https://github.com/kubeflow/notebooks/pull/220
+
+This guide assumes the developer is working on a branch with these changes available.  Until #220 is merged to `notebooks-v2` - that means the following guidance only applies to code present in #220.
+
+ℹ️ This guide is is representative of the steps I took to get up and running.  Important to note that I run on MacOS.
+
+# Setup
+
+As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d29eb332bcfb715aa390da50517819b8b69b/workspaces/controller/DEVELOPMENT.md) - the following applications need installed on your workstation.
+
+## Verify applications that should already be installed
+
+- `go`
+
+    ```
+    ➜ ~/ $ go version
+    go version go1.23.2 darwin/arm64
+    ```
+
+- `kubectl`
+
+    ```
+    ➜ ~/ $ kubectl version --client
+    Client Version: v1.31.1
+    Kustomize Version: v5.4.2
+    ```
+
+- `podman`
+
+    ```
+    ➜ ~/ $ podman version
+    Client:        Podman Engine
+    Version:       5.4.0
+    API Version:   5.4.0
+    Go Version:    go1.23.6
+    Git Commit:    f9f7d48b24b1ca4403f189caaeab1cb8ff4a9aa2
+    Built:         Tue Feb 11 13:05:58 2025
+    Build Origin:  pkginstaller
+    OS/Arch:       darwin/arm64
+    
+    Server:       Podman Engine
+    Version:      5.4.0
+    API Version:  5.4.0
+    Go Version:   go1.23.5
+    Built:        Mon Feb 10 19:00:00 2025
+    OS/Arch:      linux/arm64
+    ```
+
+## Install applications
+
+- `kind`
+
+    ```
+    go install sigs.k8s.io/kind@v0.27.0
+    
+    export PATH=$PATH:$(go env GOPATH)/bin
+
+    kind version
+    ```
+
+- tilt
+
+    ```
+    curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
+
+    tilt version
+    ```
+
+# `kind` Cluster Configuration
+
+## Create cluster
+
+`➜ ~/ $ KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster`
+
+```
+using podman due to KIND_EXPERIMENTAL_PROVIDER
+enabling experimental podman provider
+Creating cluster "kind" ...
+ ✓ Ensuring node image (kindest/node:v1.32.2) 🖼 
+ ✓ Preparing nodes 📦  
+ ✓ Writing configuration 📜 
+ ✓ Starting control-plane 🕹️ 
+ ✓ Installing CNI 🔌 
+ ✓ Installing StorageClass 💾 
+Set kubectl context to "kind-kind"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-kind
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+```
+
+`➜ ~/ $ kubectl cluster-info`
+```
+Kubernetes control plane is running at https://127.0.0.1:61205
+CoreDNS is running at https://127.0.0.1:61205/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+```
+
+`➜ ~/ $ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.17.0/cert-manager.yaml`
+```
+namespace/cert-manager created
+customresourcedefinition.apiextensions.k8s.io/certificaterequests.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/certificates.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/challenges.acme.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/clusterissuers.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/issuers.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/orders.acme.cert-manager.io created
+serviceaccount/cert-manager-cainjector created
+serviceaccount/cert-manager created
+serviceaccount/cert-manager-webhook created
+clusterrole.rbac.authorization.k8s.io/cert-manager-cainjector created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-issuers created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-clusterissuers created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-certificates created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-orders created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-challenges created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-ingress-shim created
+clusterrole.rbac.authorization.k8s.io/cert-manager-cluster-view created
+clusterrole.rbac.authorization.k8s.io/cert-manager-view created
+clusterrole.rbac.authorization.k8s.io/cert-manager-edit created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-approve:cert-manager-io created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-certificatesigningrequests created
+clusterrole.rbac.authorization.k8s.io/cert-manager-webhook:subjectaccessreviews created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-cainjector created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-issuers created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-clusterissuers created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-certificates created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-orders created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-challenges created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-ingress-shim created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-approve:cert-manager-io created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-certificatesigningrequests created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-webhook:subjectaccessreviews created
+role.rbac.authorization.k8s.io/cert-manager-cainjector:leaderelection created
+role.rbac.authorization.k8s.io/cert-manager:leaderelection created
+role.rbac.authorization.k8s.io/cert-manager-tokenrequest created
+role.rbac.authorization.k8s.io/cert-manager-webhook:dynamic-serving created
+rolebinding.rbac.authorization.k8s.io/cert-manager-cainjector:leaderelection created
+rolebinding.rbac.authorization.k8s.io/cert-manager:leaderelection created
+rolebinding.rbac.authorization.k8s.io/cert-manager-cert-manager-tokenrequest created
+rolebinding.rbac.authorization.k8s.io/cert-manager-webhook:dynamic-serving created
+service/cert-manager-cainjector created
+service/cert-manager created
+service/cert-manager-webhook created
+deployment.apps/cert-manager-cainjector created
+deployment.apps/cert-manager created
+deployment.apps/cert-manager-webhook created
+mutatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
+validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
+```
+
+`➜ ~/ $ kubectl get all -A`
+```
+NAMESPACE            NAME                                             READY   STATUS    RESTARTS   AGE
+cert-manager         pod/cert-manager-7979fbf6b6-ntn9v                1/1     Running   0          35s
+cert-manager         pod/cert-manager-cainjector-68b64d44c7-q9w9m     1/1     Running   0          35s
+cert-manager         pod/cert-manager-webhook-ff897cd5d-9wlqb         1/1     Running   0          35s
+kube-system          pod/coredns-668d6bf9bc-cxgxz                     1/1     Running   0          2m56s
+kube-system          pod/coredns-668d6bf9bc-xk85m                     1/1     Running   0          2m56s
+kube-system          pod/etcd-kind-control-plane                      1/1     Running   0          3m3s
+kube-system          pod/kindnet-2pjhj                                1/1     Running   0          2m56s
+kube-system          pod/kube-apiserver-kind-control-plane            1/1     Running   0          3m3s
+kube-system          pod/kube-controller-manager-kind-control-plane   1/1     Running   0          3m2s
+kube-system          pod/kube-proxy-7vt45                             1/1     Running   0          2m56s
+kube-system          pod/kube-scheduler-kind-control-plane            1/1     Running   0          3m2s
+local-path-storage   pod/local-path-provisioner-7dc846544d-hfskp      1/1     Running   0          2m56s
+
+NAMESPACE      NAME                              TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)                  AGE
+cert-manager   service/cert-manager              ClusterIP   10.96.92.122   <none>        9402/TCP                 35s
+cert-manager   service/cert-manager-cainjector   ClusterIP   10.96.229.95   <none>        9402/TCP                 35s
+cert-manager   service/cert-manager-webhook      ClusterIP   10.96.50.232   <none>        443/TCP,9402/TCP         35s
+default        service/kubernetes                ClusterIP   10.96.0.1      <none>        443/TCP                  3m4s
+kube-system    service/kube-dns                  ClusterIP   10.96.0.10     <none>        53/UDP,53/TCP,9153/TCP   3m3s
+
+NAMESPACE     NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/kindnet      1         1         1       1            1           kubernetes.io/os=linux   3m1s
+kube-system   daemonset.apps/kube-proxy   1         1         1       1            1           kubernetes.io/os=linux   3m3s
+
+NAMESPACE            NAME                                      READY   UP-TO-DATE   AVAILABLE   AGE
+cert-manager         deployment.apps/cert-manager              1/1     1            1           35s
+cert-manager         deployment.apps/cert-manager-cainjector   1/1     1            1           35s
+cert-manager         deployment.apps/cert-manager-webhook      1/1     1            1           35s
+kube-system          deployment.apps/coredns                   2/2     2            2           3m3s
+local-path-storage   deployment.apps/local-path-provisioner    1/1     1            1           3m
+
+NAMESPACE            NAME                                                 DESIRED   CURRENT   READY   AGE
+cert-manager         replicaset.apps/cert-manager-7979fbf6b6              1         1         1       35s
+cert-manager         replicaset.apps/cert-manager-cainjector-68b64d44c7   1         1         1       35s
+cert-manager         replicaset.apps/cert-manager-webhook-ff897cd5d       1         1         1       35s
+kube-system          replicaset.apps/coredns-668d6bf9bc                   2         2         2       2m56s
+local-path-storage   replicaset.apps/local-path-provisioner-7dc846544d    1         1         1       2m56s
+```
+
+# `notebooks-v2` Development
+
+`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ git status`
+```
+On branch al-pragliola-tilt-integration
+Your branch is up to date with 'al-pragliola/al-pragliola-tilt-integration'.
+
+nothing to commit, working tree clean
+```
+
+`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/controller/; ls`
+```
+api		cmd		DEVELOPMENT.md	Dockerfile	go.sum		internal	PROJECT		test
+bin		config		devenv		go.mod		hack		Makefile	README.md	tilt.dockerfile
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ gmake`
+```
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
+go fmt ./...
+go vet ./...
+go build -o bin/manager cmd/main.go
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ gmake install`
+```
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/kustomize build config/crd | kubectl apply -f -
+customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org created
+customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org created
+```
+
+`➜ controller/ git:(al-pragliola-tilt-integration) $ DOCKER_BUILDKIT=0 gmake -C devenv tilt-up`
+```
+gmake: Entering directory '/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv'
+test -s /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/tilt || curl -fsSL https://github.com/tilt-dev/tilt/releases/download/v0.33.22/tilt.0.33.22.mac.arm64.tar.gz | tar -xz -C /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin tilt
+test -s /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/cmctl || curl -fsSL https://github.com/cert-manager/cmctl/releases/download/v2.1.1/cmctl_darwin_arm64.tar.gz | tar -xz -C /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin cmctl
+Verifying cert-manager installation...
+cert-manager is installed and ready.
+/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/tilt up
+Tilt started on http://localhost:10350/
+v0.33.22, built 2025-01-03
+
+(space) to open the browser
+(s) to stream logs (--stream=true)
+(t) to open legacy terminal mode (--legacy=true)
+(ctrl-c) to exit
+```
+
+![image](https://github.com/user-attachments/assets/3343c28f-7c6b-47f2-92fc-e99fa94a9e71)
+
+

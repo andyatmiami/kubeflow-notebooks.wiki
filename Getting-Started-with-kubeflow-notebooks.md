@@ -251,20 +251,12 @@ v0.33.22, built 2025-01-03
 ⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
 - See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
 
-For now - most reliable to simply apply the files individually (as no `kustomize` transformations are leveraged)
+For now - most reliable to simply apply the `workspacekind` + `workspace` manifests individually (as no `kustomize` transformations are leveraged)
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_service_account.yaml `
+`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples/common | kubectl apply -f -`
 ```
 serviceaccount/default-editor created
-```
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_data_pvc.yaml`
-```
 persistentvolumeclaim/workspace-data-pvc created
-```
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/common/workspace_home_pvc.yaml`
-```
 persistentvolumeclaim/workspace-home-pvc created
 ```
 
@@ -278,12 +270,14 @@ workspacekind.kubeflow.org/jupyterlab created
 workspace.kubeflow.org/jupyterlab-workspace created
 ```
 
+
+
 ## Deleting manifests
 
 ⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
 - See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
 
-For now - most reliable to simply delete the files individually (as no `kustomize` transformations are leveraged) - in the opposite order in which they were created.
+For now - most reliable to simply delete the `workspace` + `workspacekind` manifests individually (as no `kustomize` transformations are leveraged) - in the opposite order in which they were created.
 
 `➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspace.yaml`
 ```
@@ -295,17 +289,9 @@ workspace.kubeflow.org "jupyterlab-workspace" deleted
 workspacekind.kubeflow.org "jupyterlab" deleted
 ```
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_home_pvc.yaml`
-```
-persistentvolumeclaim "workspace-home-pvc" deleted
-```
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_data_pvc.yaml`
-```
-persistentvolumeclaim "workspace-data-pvc" deleted
-```
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/common/workspace_service_account.yaml`
+`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples/common | kubectl delete -f -`
 ```
 serviceaccount "default-editor" deleted
+persistentvolumeclaim "workspace-data-pvc" deleted
+persistentvolumeclaim "workspace-home-pvc" deleted
 ```

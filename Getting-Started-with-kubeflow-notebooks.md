@@ -246,4 +246,13 @@ v0.33.22, built 2025-01-03
 
 ![image](https://github.com/user-attachments/assets/3343c28f-7c6b-47f2-92fc-e99fa94a9e71)
 
+⚠️ ⚠️ ⚠️ ⚠️ 
+`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples | kubectl apply -f -`
+```
+serviceaccount/default-editor created
+persistentvolumeclaim/workspace-data-pvc created
+persistentvolumeclaim/workspace-home-pvc created
+workspacekind.kubeflow.org/jupyterlab created
+The Workspace "jupyterlab-workspace" is invalid: spec.kind: Invalid value: "jupyterlab": workspace kind "jupyterlab" not found
+```
 

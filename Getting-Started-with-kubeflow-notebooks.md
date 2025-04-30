@@ -198,6 +198,9 @@ local-path-storage   replicaset.apps/local-path-provisioner-7dc846544d    1     
 
 ## Controller
 
+ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/README.md)
+- ⚠️ This document contains workarounds to error present by following above
+
 `➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ git status`
 ```
 On branch al-pragliola-tilt-integration
@@ -299,6 +302,7 @@ persistentvolumeclaim "workspace-home-pvc" deleted
 ```
 
 ## Backend
+ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/backend/README.md)
 
 
 `➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/backend; ls`
@@ -426,3 +430,53 @@ Content-Length: 1803
 
 ℹ️ For anyone familiar with [Bruno](https://www.usebruno.com) - here is a very simply Bruno Collection that exposes all currently supported APIs:
 - [Kubeflow Notebooks 2.0.json](https://github.com/user-attachments/files/19948572/Kubeflow.Notebooks.2.0.json)
+
+
+## Frontend
+
+ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/frontend/README.md)
+
+`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/frontend; ls`
+```
+__mocks__		jest.config.js		package-lock.json	README.md		tsconfig.json
+config			OWNERS			package.json		src
+```
+
+`➜ frontend/ git:(al-pragliola-tilt-integration) $ node -v`
+```
+v22.14.0
+```
+- make sure to abide by [version specified in package.json](https://github.com/kubeflow/notebooks/blob/6123650b86df1ab8fe1fa5ba55b2e7b103d083fd/workspaces/frontend/package.json#L10)
+
+`➜ frontend/ git:(al-pragliola-tilt-integration) $ npm install`
+```
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+
+added 1715 packages, and audited 1716 packages in 15s
+
+286 packages are looking for funding
+  run `npm fund` for details
+
+1 moderate severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+```
+
+`➜ frontend/ git:(al-pragliola-tilt-integration) $ npm run start:dev`
+```
+
+> kubeflow-workspaces-frontend@0.0.1 start:dev
+> webpack serve --hot --color --config ./config/webpack.dev.js
+...
+<i> [webpack-dev-server] Loopback: http://localhost:9000/, http://[::1]:9000/
+...
+Type-checking in progress...
+No errors found.
+```
+
+![image](https://github.com/user-attachments/assets/4ace732c-5717-4d5c-ba40-f163ab34fea4)

@@ -199,7 +199,7 @@ local-path-storage   replicaset.apps/local-path-provisioner-7dc846544d    1     
 ## Controller
 
 ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/README.md)
-- ⚠️ This document contains workarounds to error present by following above
+- ⚠️ The following content contains workarounds to error(s) present by following aforementioned `README.md`
 
 `➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ git status`
 ```

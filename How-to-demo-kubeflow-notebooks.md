@@ -537,3 +537,41 @@ workspace-controller-system   replicaset.apps/workspace-controller-controller-ma
 ```
 - 💡 If all pods are listed in `Running` state... 🎉 **CONGRATULATIONS** 🎉 The `controller` setup is complete.
 
+## Backend
+
+⚠️ This will result in a process that stays running in your terminal (unless/until it aborts and/or you explicitly kill it).  It is a good idea to have a dedicated terminal session open and "reserved".  In MacOS - I will typically add a custom "Title" to the terminal to stay organized.
+
+`➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo/backend-demo`
+
+`➜ backend-demo/ git:((HEAD detached at asaad/#278)) $ cd workspaces/backend`
+
+`➜ backend/ git:((HEAD detached at asaad/#278)) $ gmake`
+```
+go fmt ./...
+go vet ./...
+mkdir -p /Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin
+Downloading github.com/swaggo/swag/cmd/swag@v1.16.4
+/Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
+/Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
+go build -o bin/backend cmd/main.go
+```
+
+`➜ backend/ git:((HEAD detached at asaad/#278)) $ gmake run`
+```
+go fmt ./...
+go vet ./...
+/Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
+/Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
+go run ./cmd/main.go --port=4000
+time=2025-06-25T15:36:36.531-04:00 level=INFO msg="starting manager"
+time=2025-06-25T15:36:36.532-04:00 level=INFO msg="starting server" addr=:4000
+```
+- 💡 This command does not terminate
+
+As a quick "sanity check" that things are working as expected - you can navigate to the following URL in your browser:
+- http://localhost:4000/api/v1/swagger/index.html
+
+You should expect to see a Swagger UI as below:
+
+![image](https://github.com/user-attachments/assets/9ce33417-44f8-4901-85dc-132d0c9e3f8a)
+- 💡 If the page loads... 🎉 **CONGRATULATIONS** 🎉 The `backend` setup is complete.

@@ -63,15 +63,165 @@ As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d
 
 ⚠️ Given the slow rate at which pull requests are getting merged, demo'ing a feature generally involves running various "components" of _Kubeflow Notebooks 2.0_ on different branches.  This guide will assume each "component" below will be ran from a distinct branch:
 - `controller`
-    - will use `notebooks-v2` branch for the sake of this guide
+    - will use [`notebooks-v2`](https://github.com/kubeflow/notebooks/tree/notebooks-v2) branch for the sake of this guide
 - `backend`
-    - will use `[#278](https://github.com/asaadbalum/notebooks/tree/%23278)` branch for the sake of this guide
-        - ℹ️ Note this branch is from a developer's fork of an unmerged PR
+    - will use [`#278`](https://github.com/asaadbalum/notebooks/tree/%23278) branch for the sake of this guide
+        - 💡 Note this branch is from a developer's fork of an unmerged PR
 - `frontend`
-    - will use `[notebooks-v2-workspace-kind-creation-podconfig](https://github.com/thaorell/kubeflow-notebooks/tree/notebooks-v2-workspace-kind-creation-podconfig)` branch for the sake of this guide
-        - ℹ️ Note this branch is from a developer's fork of an unmerged PR
+    - will use [`notebooks-v2-workspace-kind-creation-podconfig`](https://github.com/thaorell/kubeflow-notebooks/tree/notebooks-v2-workspace-kind-creation-podconfig) branch for the sake of this guide
+        - 💡 Note this branch is from a developer's fork of an unmerged PR
+
+As demos (for now) require running services on your local workstation, and we need to interact with multiple branches, it's a good idea to create separate local repos for each of the components.
+
+To avoid confusing yourself on which folders in your machine are "for demo" vs. "for active development" - its probably a good idea to create a specific directory for your demo setup.
+
+```
+$ demo_dir="${HOME}/Development/Code/GitHub/Demo"; mkdir -p "${demo_dir}"; cd "${demo_dir}"
+```
+
+### Checkout `controller` code
+
+`$ demo_dir="controller-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
+```
+Cloning into 'controller-demo'...
+remote: Enumerating objects: 2217, done.
+remote: Counting objects: 100% (95/95), done.
+remote: Compressing objects: 100% (84/84), done.
+remote: Total 2217 (delta 33), reused 41 (delta 8), pack-reused 2122 (from 2)
+Receiving objects: 100% (2217/2217), 1.57 MiB | 29.30 MiB/s, done.
+Resolving deltas: 100% (1200/1200), done.
+```
+
+`➜ controller-demo/ git:(main) $ git checkout notebooks-v2`
+```
+branch 'notebooks-v2' set up to track 'origin/notebooks-v2'.
+Switched to a new branch 'notebooks-v2'
+```
+- 💡 Note we didn't need to add any _remote registry_ here as the `notebooks-v2` branch exists on the repo we cloned
+
+
+### Checkout `backend` code
+
+`cd ${HOME}/Development/Code/GitHub/Demo`
+
+`$ demo_dir="backend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
+```
+Cloning into 'backend-demo'...
+remote: Enumerating objects: 2217, done.
+remote: Counting objects: 100% (100/100), done.
+remote: Compressing objects: 100% (84/84), done.
+remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
+Receiving objects: 100% (2217/2217), 1.57 MiB | 23.36 MiB/s, done.
+Resolving deltas: 100% (1201/1201), done.
+```
+
+`➜ backend-demo/ git:(main) $ git remote add asaad https://github.com/asaadbalum/notebooks.git`
+
+`➜ backend-demo/ git:(main) $ git fetch asaad`
+```
+remote: Enumerating objects: 46, done.
+remote: Counting objects: 100% (32/32), done.
+remote: Compressing objects: 100% (6/6), done.
+remote: Total 46 (delta 26), reused 29 (delta 26), pack-reused 14 (from 2)
+Unpacking objects: 100% (46/46), 12.41 KiB | 488.00 KiB/s, done.
+From https://github.com/asaadbalum/notebooks
+ * [new branch]      #278             -> asaad/#278
+ * [new branch]      RHOAIENG-16238   -> asaad/RHOAIENG-16238
+ * [new branch]      RHOAIENG-16238-2 -> asaad/RHOAIENG-16238-2
+ * [new branch]      RHOAIENG-16287-2 -> asaad/RHOAIENG-16287-2
+ * [new branch]      main             -> asaad/main
+ * [new branch]      notebooks-v2     -> asaad/notebooks-v2
+```
+
+`➜ controller-demo/ git:(main) $ git checkout asaad/#278`
+```
+Note: switching to 'asaad/#278'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at bdc9cfc feat(ws): Notebooks 2.0 // Backend // API that allows frontend to upload a YAML file containing a full new WorkspaceKind definition
+```
+- 💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
+
+### Checkout `frontend` code
+
+`cd ${HOME}/Development/Code/GitHub/Demo`
+
+`$ demo_dir="frontend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
+```
+Cloning into 'frontend-demo'...
+remote: Enumerating objects: 2217, done.
+remote: Counting objects: 100% (100/100), done.
+remote: Compressing objects: 100% (84/84), done.
+remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
+Receiving objects: 100% (2217/2217), 1.57 MiB | 35.82 MiB/s, done.
+Resolving deltas: 100% (1201/1201), done.
+```
+
+`➜ backend-demo/ git:(main) $ git remote add charles https://github.com/thaorell/kubeflow-notebooks.git`
+
+`➜ backend-demo/ git:(main) $ git fetch charles`
+```
+remote: Enumerating objects: 346, done.
+remote: Counting objects: 100% (251/251), done.
+remote: Compressing objects: 100% (49/49), done.
+remote: Total 346 (delta 216), reused 222 (delta 200), pack-reused 95 (from 2)
+Receiving objects: 100% (346/346), 68.95 KiB | 17.24 MiB/s, done.
+Resolving deltas: 100% (243/243), completed with 66 local objects.
+From https://github.com/thaorell/kubeflow-notebooks
+ * [new branch]      main                                            -> charles/main
+ * [new branch]      notebooks-v1                                    -> charles/notebooks-v1
+ * [new branch]      notebooks-v2                                    -> charles/notebooks-v2
+ * [new branch]      notebooks-v2-filter-chip-label                  -> charles/notebooks-v2-filter-chip-label
+ * [new branch]      notebooks-v2-workspace-creation-secrets-select  -> charles/notebooks-v2-workspace-creation-secrets-select
+ * [new branch]      notebooks-v2-workspace-creation-ui-enhancements -> charles/notebooks-v2-workspace-creation-ui-enhancements
+ * [new branch]      notebooks-v2-workspace-kind-creation            -> charles/notebooks-v2-workspace-kind-creation
+ * [new branch]      notebooks-v2-workspace-kind-creation-images     -> charles/notebooks-v2-workspace-kind-creation-images
+ * [new branch]      notebooks-v2-workspace-kind-creation-podconfig  -> charles/notebooks-v2-workspace-kind-creation-podconfig
+ * [new branch]      notebooks-v2-workspace-kind-creation-properties -> charles/notebooks-v2-workspace-kind-creation-properties
+ * [new branch]      notebooks-v2-workspaces-connect-button-sizing   -> charles/notebooks-v2-workspaces-connect-button-sizing
+ * [new branch]      persist-namespace                               -> charles/persist-namespace
+```
+
+`➜ controller-demo/ git:(main) $ git checkout charles/notebooks-v2-workspace-kind-creation-podconfig`
+```
+Note: switching to 'charles/notebooks-v2-workspace-kind-creation-podconfig'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at d58cacc Improve Resource input
+```
+- 💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
 
 # `kind` Cluster Configuration
+
+ℹ️ The commands in this section can be invoked from any directory on your workstation.
 
 ## Create cluster
 
@@ -198,289 +348,192 @@ kube-system          replicaset.apps/coredns-668d6bf9bc                   2     
 local-path-storage   replicaset.apps/local-path-provisioner-7dc846544d    1         1         1       2m56s
 ```
 
-# `notebooks-v2` Development
+# Building and Running Kubeflow Notebooks 2.0 Components
 
 ## Controller
 
-ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/README.md)
-- ⚠️ The following content contains workarounds to error(s) present by following aforementioned `README.md`
+`➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo/controller-demo`
 
-`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ git status`
-```
-On branch al-pragliola-tilt-integration
-Your branch is up to date with 'al-pragliola/al-pragliola-tilt-integration'.
+`➜ controller-demo/ git:(notebooks-v2) $ cd workspaces/controller/`
 
-nothing to commit, working tree clean
+`➜ controller/ git:(notebooks-v2) $ gmake`
 ```
-
-`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/controller/; ls`
-```
-api		cmd		DEVELOPMENT.md	Dockerfile	go.sum		internal	PROJECT		test
-bin		config		devenv		go.mod		hack		Makefile	README.md	tilt.dockerfile
-```
-
-### Applying manifests
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ gmake`
-```
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
+mkdir -p /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin
+Downloading sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.4
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
 go fmt ./...
 go vet ./...
 go build -o bin/manager cmd/main.go
 ```
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ gmake install`
+`➜ controller/ git:(notebooks-v2) $ gmake docker-build IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625`
 ```
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/kustomize build config/crd | kubectl apply -f -
-customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org created
-customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org created
+docker build -t quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  757.8kB
+[1/2] STEP 1/11: FROM golang:1.22 AS builder
+[1/2] STEP 2/11: ARG TARGETOS
+--> Using cache a566902b394ef230db40d831da30831621a099f6df66590cc91968fb51befdca
+--> a566902b394e
+[1/2] STEP 3/11: ARG TARGETARCH
+--> Using cache 5f7c98162655b3b20ebb793798f0087aa5092f7c925e08f10f2d42460054134d
+--> 5f7c98162655
+[1/2] STEP 4/11: WORKDIR /workspace
+--> Using cache 8cb417a24166d6f381ab4b424483e8e2d5cd7350e5b66ad1cb5af9f151833309
+--> 8cb417a24166
+[1/2] STEP 5/11: COPY go.mod go.mod
+--> Using cache 5f9cffcb06a63d138ddb287fc5ddf7ccedd3a2d0948ad14dec3b3a73efc43705
+--> 5f9cffcb06a6
+[1/2] STEP 6/11: COPY go.sum go.sum
+--> Using cache b67d6b917d9f48e532f42ff74dde1bcb145ea0133b450c5eb0c548e4e4fa339a
+--> b67d6b917d9f
+[1/2] STEP 7/11: RUN go mod download
+--> Using cache 368be2a6e19dbc441ed3ad20d9eb2ba99f4601c2734272c97cb53cc5a605f8d9
+--> 368be2a6e19d
+[1/2] STEP 8/11: COPY cmd/main.go cmd/main.go
+--> Using cache 9a7353dbb43efe9cfb0eddb52c362ee386c9d7861be4427d26543a4d2a3d8744
+--> 9a7353dbb43e
+[1/2] STEP 9/11: COPY api/ api/
+--> Using cache 7502c3c0756cc372fa79f9d609db742d434631c4476efec74084508f89144947
+--> 7502c3c0756c
+[1/2] STEP 10/11: COPY internal/ internal/
+--> Using cache 6982899a479761b77d91939bf22609ec9ded75bbdaf1deb26b8a202140f69b0e
+--> 6982899a4797
+[1/2] STEP 11/11: RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o manager cmd/main.go
+--> Using cache a948081b85625d6c5eb481804918a8502a05abee0fc36d0fdbafa905e6eefef1
+--> a948081b8562
+[2/2] STEP 1/5: FROM gcr.io/distroless/static:nonroot
+[2/2] STEP 2/5: WORKDIR /
+--> Using cache 47303f9a006c7000f7546a05b7876da24eea3a88491a94fe111f5e6edd0cb4cc
+--> 47303f9a006c
+[2/2] STEP 3/5: COPY --from=builder /workspace/manager .
+--> Using cache 06dabcfcc51c1d110ab00e17345ad622ce420ac917d98eb339e64af782e3f6d0
+--> 06dabcfcc51c
+[2/2] STEP 4/5: USER 65532:65532
+--> Using cache f0d4f63d9ecd6591916b01e3c9eb138b48106ba222af6d066aaf60277f7148cd
+--> f0d4f63d9ecd
+[2/2] STEP 5/5: ENTRYPOINT ["/manager"]
+--> Using cache 0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b
+[2/2] COMMIT quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
+--> 0c2ac88257fe
+Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
+0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b
+Successfully built 0c2ac88257fe
+Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
+```
+- 💡 Note that the `docker-build` `Makefile` target does **NOT** actually `push` this built image to a remote registry.  That only occurs when invoking `docker-push`.  As such, you are fine to use this command _verbatim_ safely
+    - You can also change the `IMG` parameter to a more suitable value if you prefer (_just make sure subsequent steps reflect that value_)
+
+`➜ controller/ git:(notebooks-v2) $ podman images | grep controller-demo-20250625`
+```
+quay.io/rh-ee-astonebe/kubeflow-notebooks-v2  controller-demo-20250625  0c2ac88257fe  8 days ago    59 MB
 ```
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ DOCKER_BUILDKIT=0 gmake -C devenv tilt-up`
+`➜ controller/ git:(notebooks-v2) $ kubectl config current-context`
 ```
-gmake: Entering directory '/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv'
-test -s /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/tilt || curl -fsSL https://github.com/tilt-dev/tilt/releases/download/v0.33.22/tilt.0.33.22.mac.arm64.tar.gz | tar -xz -C /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin tilt
-test -s /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/cmctl || curl -fsSL https://github.com/cert-manager/cmctl/releases/download/v2.1.1/cmctl_darwin_arm64.tar.gz | tar -xz -C /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin cmctl
-Verifying cert-manager installation...
-cert-manager is installed and ready.
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/devenv/bin/tilt up
-Tilt started on http://localhost:10350/
-v0.33.22, built 2025-01-03
-
-(space) to open the browser
-(s) to stream logs (--stream=true)
-(t) to open legacy terminal mode (--legacy=true)
-(ctrl-c) to exit
+kind-kind
 ```
+- 💡 If following this guide for the first time, this step isn't really necessary - as configured `kind` as outlined above will have already set your _k8s context_ to `kind-kind`.  But its always good to double-check to make sure the cluster you are interacting with is in fact what you expect!!!
 
-![image](https://github.com/user-attachments/assets/3343c28f-7c6b-47f2-92fc-e99fa94a9e71)
+`➜ controller/ git:(notebooks-v2) $ kind load docker-image quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625 --name kind`
+```
+Image: "quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625" with ID "sha256:0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b" not yet present on node "kind-control-plane", loading...
+```
+- 💡 When using the "default" `kind` cluster name, you don't have to provide the `--name` argument.  However, I always like being **explicit**
+    - ℹ️ Note (annoyingly) that the `kubectl config current-context` output has a `kind-` prefix on the actual `kind` instance name
+- 💡 This command will attempt to load the image from your local image registry.
 
-⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
-- See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
-
-For now - most reliable to simply apply the `workspacekind` + `workspace` manifests individually (as no `kustomize` transformations are leveraged)
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples/common | kubectl apply -f -`
+`➜ controller/ git:(notebooks-v2) $ kubectl apply -k config/samples/common/`
 ```
 serviceaccount/default-editor created
 persistentvolumeclaim/workspace-data-pvc created
 persistentvolumeclaim/workspace-home-pvc created
 ```
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/jupyterlab_v1beta1_workspacekind.yaml`
+`➜ controller/ git:(notebooks-v2) $ gmake install`
 ```
-workspacekind.kubeflow.org/jupyterlab created
-```
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl apply -f config/samples/jupyterlab_v1beta1_workspace.yaml`
-```
-workspace.kubeflow.org/jupyterlab-workspace created
-```
-
-
-
-### Deleting manifests
-
-⚠️ Applying (and/or deleting) the `config/samples` custom resources has some issues
-- See: https://cloud-native.slack.com/archives/C073W562HFY/p1745865743510319
-
-For now - most reliable to simply delete the `workspace` + `workspacekind` manifests individually (as no `kustomize` transformations are leveraged) - in the opposite order in which they were created.
-
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspace.yaml`
-```
-workspace.kubeflow.org "jupyterlab-workspace" deleted
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+Downloading sigs.k8s.io/kustomize/kustomize/v5@v5.5.0
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize build config/crd | kubectl apply -f -
+customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org created
+customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org created
 ```
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ kubectl delete -f config/samples/jupyterlab_v1beta1_workspacekind.yaml`
+`➜ controller/ git:(notebooks-v2) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625`
 ```
-workspacekind.kubeflow.org "jupyterlab" deleted
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+cd config/manager && /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize edit set image controller=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
+/Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize build config/default | kubectl apply -f -
+namespace/workspace-controller-system created
+customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org configured
+customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org configured
+serviceaccount/workspace-controller-controller-manager created
+role.rbac.authorization.k8s.io/workspace-controller-leader-election-role created
+clusterrole.rbac.authorization.k8s.io/workspace-controller-manager-role created
+clusterrole.rbac.authorization.k8s.io/workspace-controller-workspace-editor-role created
+clusterrole.rbac.authorization.k8s.io/workspace-controller-workspace-viewer-role created
+clusterrole.rbac.authorization.k8s.io/workspace-controller-workspacekind-editor-role created
+clusterrole.rbac.authorization.k8s.io/workspace-controller-workspacekind-viewer-role created
+rolebinding.rbac.authorization.k8s.io/workspace-controller-leader-election-rolebinding created
+clusterrolebinding.rbac.authorization.k8s.io/workspace-controller-manager-rolebinding created
+service/workspace-controller-controller-manager-metrics-service created
+service/workspace-controller-webhook-service created
+deployment.apps/workspace-controller-controller-manager created
+certificate.cert-manager.io/workspace-controller-serving-cert created
+issuer.cert-manager.io/workspace-controller-selfsigned-issuer created
+validatingwebhookconfiguration.admissionregistration.k8s.io/workspace-controller-validating-webhook-configuration created
 ```
+- 💡 This command does not require access to any remote registry
 
-`➜ controller/ git:(al-pragliola-tilt-integration) $ bin/kustomize build config/samples/common | kubectl delete -f -`
+`➜ controller/ git:(notebooks-v2) $ kubectl get all -A`
 ```
-serviceaccount "default-editor" deleted
-persistentvolumeclaim "workspace-data-pvc" deleted
-persistentvolumeclaim "workspace-home-pvc" deleted
+NAMESPACE                     NAME                                                           READY   STATUS    RESTARTS   AGE
+cert-manager                  pod/cert-manager-7979fbf6b6-57gfp                              1/1     Running   0          16m
+cert-manager                  pod/cert-manager-cainjector-68b64d44c7-brlh5                   1/1     Running   0          16m
+cert-manager                  pod/cert-manager-webhook-ff897cd5d-vdhbd                       1/1     Running   0          16m
+kube-system                   pod/coredns-668d6bf9bc-2cjx4                                   1/1     Running   0          17m
+kube-system                   pod/coredns-668d6bf9bc-vbq9h                                   1/1     Running   0          17m
+kube-system                   pod/etcd-kind-control-plane                                    1/1     Running   0          17m
+kube-system                   pod/kindnet-kllkq                                              1/1     Running   0          17m
+kube-system                   pod/kube-apiserver-kind-control-plane                          1/1     Running   0          17m
+kube-system                   pod/kube-controller-manager-kind-control-plane                 1/1     Running   0          17m
+kube-system                   pod/kube-proxy-rxx4b                                           1/1     Running   0          17m
+kube-system                   pod/kube-scheduler-kind-control-plane                          1/1     Running   0          17m
+local-path-storage            pod/local-path-provisioner-7dc846544d-76lls                    1/1     Running   0          17m
+workspace-controller-system   pod/workspace-controller-controller-manager-7bc497d494-54nhp   1/1     Running   0          101s
+
+NAMESPACE                     NAME                                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE
+cert-manager                  service/cert-manager                                              ClusterIP   10.96.124.214   <none>        9402/TCP                 16m
+cert-manager                  service/cert-manager-cainjector                                   ClusterIP   10.96.8.167     <none>        9402/TCP                 16m
+cert-manager                  service/cert-manager-webhook                                      ClusterIP   10.96.67.80     <none>        443/TCP,9402/TCP         16m
+default                       service/kubernetes                                                ClusterIP   10.96.0.1       <none>        443/TCP                  17m
+kube-system                   service/kube-dns                                                  ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP   17m
+workspace-controller-system   service/workspace-controller-controller-manager-metrics-service   ClusterIP   10.96.238.53    <none>        8080/TCP                 101s
+workspace-controller-system   service/workspace-controller-webhook-service                      ClusterIP   10.96.153.109   <none>        443/TCP                  101s
+
+NAMESPACE     NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/kindnet      1         1         1       1            1           kubernetes.io/os=linux   17m
+kube-system   daemonset.apps/kube-proxy   1         1         1       1            1           kubernetes.io/os=linux   17m
+
+NAMESPACE                     NAME                                                      READY   UP-TO-DATE   AVAILABLE   AGE
+cert-manager                  deployment.apps/cert-manager                              1/1     1            1           16m
+cert-manager                  deployment.apps/cert-manager-cainjector                   1/1     1            1           16m
+cert-manager                  deployment.apps/cert-manager-webhook                      1/1     1            1           16m
+kube-system                   deployment.apps/coredns                                   2/2     2            2           17m
+local-path-storage            deployment.apps/local-path-provisioner                    1/1     1            1           17m
+workspace-controller-system   deployment.apps/workspace-controller-controller-manager   1/1     1            1           101s
+
+NAMESPACE                     NAME                                                                 DESIRED   CURRENT   READY   AGE
+cert-manager                  replicaset.apps/cert-manager-7979fbf6b6                              1         1         1       16m
+cert-manager                  replicaset.apps/cert-manager-cainjector-68b64d44c7                   1         1         1       16m
+cert-manager                  replicaset.apps/cert-manager-webhook-ff897cd5d                       1         1         1       16m
+kube-system                   replicaset.apps/coredns-668d6bf9bc                                   2         2         2       17m
+local-path-storage            replicaset.apps/local-path-provisioner-7dc846544d                    1         1         1       17m
+workspace-controller-system   replicaset.apps/workspace-controller-controller-manager-7bc497d494   1         1         1       101s
 ```
+- 💡 If all pods are listed in `Running` state... 🎉 **CONGRATULATIONS** 🎉 The `controller` setup is complete.
 
-## Backend
-ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/backend/README.md)
-
-
-`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/backend; ls`
-```
-api		cmd		Dockerfile	go.mod		go.sum		internal	Makefile	openapi		README.md
-```
-
-`➜ backend/ git:(al-pragliola-tilt-integration) $ gmake build`
-```
-go fmt ./...
-go vet ./...
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
-go build -o bin/backend cmd/main.go
-```
-
-`➜ backend/ git:(al-pragliola-tilt-integration) $ gmake run`
-```
-go fmt ./...
-go vet ./...
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
-/Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
-go run ./cmd/main.go --port=4000
-time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting manager"
-time=2025-04-28T15:43:18.474-04:00 level=INFO msg="starting server" addr=:4000
-```
-
-`➜ ~/ $ curl -i localhost:4000/api/v1/workspaces`
-```
-HTTP/1.1 200 OK
-Access-Control-Allow-Origin: *
-Content-Type: application/json
-Date: Mon, 28 Apr 2025 19:49:22 GMT
-Content-Length: 1803
-
-{
-	"data": [
-		{
-			"name": "jupyterlab-workspace",
-			"namespace": "default",
-			"workspaceKind": {
-				"name": "jupyterlab",
-				"missing": false,
-				"icon": {
-					"url": "/workspaces/backend/api/v1/workspacekinds/jupyterlab/assets/icon"
-				},
-				"logo": {
-					"url": "/workspaces/backend/api/v1/workspacekinds/jupyterlab/assets/logo"
-				}
-			},
-			"deferUpdates": false,
-			"paused": false,
-			"pausedTime": 0,
-			"pendingRestart": false,
-			"state": "Running",
-			"stateMessage": "Workspace is running",
-			"podTemplate": {
-				"podMetadata": {
-					"labels": {},
-					"annotations": {}
-				},
-				"volumes": {
-					"home": {
-						"pvcName": "workspace-home-pvc",
-						"mountPath": "/home/jovyan",
-						"readOnly": false
-					},
-					"data": [
-						{
-							"pvcName": "workspace-data-pvc",
-							"mountPath": "/data/my-data",
-							"readOnly": false
-						}
-					]
-				},
-				"options": {
-					"imageConfig": {
-						"current": {
-							"id": "jupyterlab_scipy_190",
-							"displayName": "jupyter-scipy:v1.9.0",
-							"description": "JupyterLab, with SciPy Packages",
-							"labels": [
-								{
-									"key": "python_version",
-									"value": "3.11"
-								}
-							]
-						}
-					},
-					"podConfig": {
-						"current": {
-							"id": "tiny_cpu",
-							"displayName": "Tiny CPU",
-							"description": "Pod with 0.1 CPU, 128 Mb RAM",
-							"labels": [
-								{
-									"key": "cpu",
-									"value": "100m"
-								},
-								{
-									"key": "memory",
-									"value": "128Mi"
-								}
-							]
-						}
-					}
-				}
-			},
-			"activity": {
-				"lastActivity": 0,
-				"lastUpdate": 0
-			},
-			"services": [
-				{
-					"httpService": {
-						"displayName": "JupyterLab",
-						"httpPath": "/workspace/default/jupyterlab-workspace/jupyterlab/"
-					}
-				}
-			]
-		}
-	]
-}
-```
-
-ℹ️ For anyone familiar with [Bruno](https://www.usebruno.com) - here is a very simply Bruno Collection that exposes all currently supported APIs:
-- [Kubeflow Notebooks 2.0.json](https://github.com/user-attachments/files/19948572/Kubeflow.Notebooks.2.0.json)
-
-
-## Frontend
-
-ℹ️ [Source of Truth](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/frontend/README.md)
-
-`➜ kubeflow-notebooks/ git:(al-pragliola-tilt-integration) $ cd workspaces/frontend; ls`
-```
-__mocks__		jest.config.js		package-lock.json	README.md		tsconfig.json
-config			OWNERS			package.json		src
-```
-
-`➜ frontend/ git:(al-pragliola-tilt-integration) $ node -v`
-```
-v22.14.0
-```
-- make sure to abide by [version specified in package.json](https://github.com/kubeflow/notebooks/blob/6123650b86df1ab8fe1fa5ba55b2e7b103d083fd/workspaces/frontend/package.json#L10)
-
-`➜ frontend/ git:(al-pragliola-tilt-integration) $ npm install`
-```
-npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
-npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
-npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
-
-added 1715 packages, and audited 1716 packages in 15s
-
-286 packages are looking for funding
-  run `npm fund` for details
-
-1 moderate severity vulnerability
-
-To address all issues, run:
-  npm audit fix
-
-Run `npm audit` for details.
-```
-
-`➜ frontend/ git:(al-pragliola-tilt-integration) $ npm run start:dev`
-```
-
-> kubeflow-workspaces-frontend@0.0.1 start:dev
-> webpack serve --hot --color --config ./config/webpack.dev.js
-...
-<i> [webpack-dev-server] Loopback: http://localhost:9000/, http://[::1]:9000/
-...
-Type-checking in progress...
-No errors found.
-```
-
-![image](https://github.com/user-attachments/assets/4ace732c-5717-4d5c-ba40-f163ab34fea4)

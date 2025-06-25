@@ -3,7 +3,9 @@
 
 This guide assumes the developer is working without the benefit of `Tilt` (which can/will greatly simplify the setup).
 
-ℹ️ This guide is is representative of the steps I took to get up and running.  Important to note that I run on MacOS.
+ℹ️ This guide is is representative of the steps I took to get up and running.  Important to note that I:
+- run on MacOS
+- use `podman`
 
 # Setup
 
@@ -59,11 +61,11 @@ As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d
 - `kind`
 
     ```
-    go install sigs.k8s.io/kind@v0.27.0
+    ➜ ~/ $ go install sigs.k8s.io/kind@v0.27.0
     
-    export PATH=$PATH:$(go env GOPATH)/bin
+    ➜ ~/ $ export PATH=$PATH:$(go env GOPATH)/bin
 
-    kind version
+    ➜ ~/ $ kind version
     ```
 
 ## Prep various code branches
@@ -82,86 +84,90 @@ As demos (for now) require running services on your local workstation, and we ne
 
 To avoid confusing yourself on which folders in your machine are "for demo" vs. "for active development" - its probably a good idea to create a specific directory for your demo setup.
 
-```
-$ demo_dir="${HOME}/Development/Code/GitHub/Demo"; mkdir -p "${demo_dir}"; cd "${demo_dir}"
-```
+- `➜ ~/ $ demo_dir="${HOME}/Development/Code/GitHub/Demo"; mkdir -p "${demo_dir}"; cd "${demo_dir}"`
 
 ### Checkout `controller` code
 
-`$ demo_dir="controller-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
-```
-Cloning into 'controller-demo'...
-remote: Enumerating objects: 2217, done.
-remote: Counting objects: 100% (95/95), done.
-remote: Compressing objects: 100% (84/84), done.
-remote: Total 2217 (delta 33), reused 41 (delta 8), pack-reused 2122 (from 2)
-Receiving objects: 100% (2217/2217), 1.57 MiB | 29.30 MiB/s, done.
-Resolving deltas: 100% (1200/1200), done.
-```
+1. `➜ ~/ $ demo_dir="controller-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
 
-`➜ controller-demo/ git:(main) $ git checkout notebooks-v2`
-```
-branch 'notebooks-v2' set up to track 'origin/notebooks-v2'.
-Switched to a new branch 'notebooks-v2'
-```
-- 💡 Note we didn't need to add any _remote registry_ here as the `notebooks-v2` branch exists on the repo we cloned
+    ```
+    Cloning into 'controller-demo'...
+    remote: Enumerating objects: 2217, done.
+    remote: Counting objects: 100% (95/95), done.
+    remote: Compressing objects: 100% (84/84), done.
+    remote: Total 2217 (delta 33), reused 41 (delta 8), pack-reused 2122 (from 2)
+    Receiving objects: 100% (2217/2217), 1.57 MiB | 29.30 MiB/s, done.
+    Resolving deltas: 100% (1200/1200), done.
+    ```
+
+1. `➜ controller-demo/ git:(main) $ git checkout notebooks-v2`
+
+    ```
+    branch 'notebooks-v2' set up to track 'origin/notebooks-v2'.
+    Switched to a new branch 'notebooks-v2'
+    ```
+
+💡 Note we didn't need to add any _remote registry_ here as the `notebooks-v2` branch exists on the repo we cloned
 
 
 ### Checkout `backend` code
 
-`cd ${HOME}/Development/Code/GitHub/Demo`
+1. `cd ${HOME}/Development/Code/GitHub/Demo`
 
-`$ demo_dir="backend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
-```
-Cloning into 'backend-demo'...
-remote: Enumerating objects: 2217, done.
-remote: Counting objects: 100% (100/100), done.
-remote: Compressing objects: 100% (84/84), done.
-remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
-Receiving objects: 100% (2217/2217), 1.57 MiB | 23.36 MiB/s, done.
-Resolving deltas: 100% (1201/1201), done.
-```
+1. `$ demo_dir="backend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
 
-`➜ backend-demo/ git:(main) $ git remote add asaad https://github.com/asaadbalum/notebooks.git`
+    ```
+    Cloning into 'backend-demo'...
+    remote: Enumerating objects: 2217, done.
+    remote: Counting objects: 100% (100/100), done.
+    remote: Compressing objects: 100% (84/84), done.
+    remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
+    Receiving objects: 100% (2217/2217), 1.57 MiB | 23.36 MiB/s, done.
+    Resolving deltas: 100% (1201/1201), done.
+    ```
 
-`➜ backend-demo/ git:(main) $ git fetch asaad`
-```
-remote: Enumerating objects: 46, done.
-remote: Counting objects: 100% (32/32), done.
-remote: Compressing objects: 100% (6/6), done.
-remote: Total 46 (delta 26), reused 29 (delta 26), pack-reused 14 (from 2)
-Unpacking objects: 100% (46/46), 12.41 KiB | 488.00 KiB/s, done.
-From https://github.com/asaadbalum/notebooks
- * [new branch]      #278             -> asaad/#278
- * [new branch]      RHOAIENG-16238   -> asaad/RHOAIENG-16238
- * [new branch]      RHOAIENG-16238-2 -> asaad/RHOAIENG-16238-2
- * [new branch]      RHOAIENG-16287-2 -> asaad/RHOAIENG-16287-2
- * [new branch]      main             -> asaad/main
- * [new branch]      notebooks-v2     -> asaad/notebooks-v2
-```
+1. `➜ backend-demo/ git:(main) $ git remote add asaad https://github.com/asaadbalum/notebooks.git`
 
-`➜ controller-demo/ git:(main) $ git checkout asaad/#278`
-```
-Note: switching to 'asaad/#278'.
+1. `➜ backend-demo/ git:(main) $ git fetch asaad`
 
-You are in 'detached HEAD' state. You can look around, make experimental
-changes and commit them, and you can discard any commits you make in this
-state without impacting any branches by switching back to a branch.
+    ```
+    remote: Enumerating objects: 46, done.
+    remote: Counting objects: 100% (32/32), done.
+    remote: Compressing objects: 100% (6/6), done.
+    remote: Total 46 (delta 26), reused 29 (delta 26), pack-reused 14 (from 2)
+    Unpacking objects: 100% (46/46), 12.41 KiB | 488.00 KiB/s, done.
+    From https://github.com/asaadbalum/notebooks
+     * [new branch]      #278             -> asaad/#278
+     * [new branch]      RHOAIENG-16238   -> asaad/RHOAIENG-16238
+     * [new branch]      RHOAIENG-16238-2 -> asaad/RHOAIENG-16238-2
+     * [new branch]      RHOAIENG-16287-2 -> asaad/RHOAIENG-16287-2
+     * [new branch]      main             -> asaad/main
+     * [new branch]      notebooks-v2     -> asaad/notebooks-v2
+    ```
 
-If you want to create a new branch to retain commits you create, you may
-do so (now or later) by using -c with the switch command. Example:
+1. `➜ controller-demo/ git:(main) $ git checkout asaad/#278`
+    ```
+    Note: switching to 'asaad/#278'.
+    
+    You are in 'detached HEAD' state. You can look around, make experimental
+    changes and commit them, and you can discard any commits you make in this
+    state without impacting any branches by switching back to a branch.
+    
+    If you want to create a new branch to retain commits you create, you may
+    do so (now or later) by using -c with the switch command. Example:
+    
+      git switch -c <new-branch-name>
+    
+    Or undo this operation with:
+    
+      git switch -
+    
+    Turn off this advice by setting config variable advice.detachedHead to false
+    
+    HEAD is now at bdc9cfc feat(ws): Notebooks 2.0 // Backend // API that allows frontend to upload a YAML file containing a full new WorkspaceKind definition
+    ```
 
-  git switch -c <new-branch-name>
-
-Or undo this operation with:
-
-  git switch -
-
-Turn off this advice by setting config variable advice.detachedHead to false
-
-HEAD is now at bdc9cfc feat(ws): Notebooks 2.0 // Backend // API that allows frontend to upload a YAML file containing a full new WorkspaceKind definition
-```
-- 💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
+💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
 
 ### Checkout `frontend` code
 

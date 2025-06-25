@@ -5,6 +5,8 @@ This guide assumes the developer is working without the benefit of `Tilt` (which
 
 ℹ️ This guide is is representative of the steps I took to get up and running.  Important to note that I:
 - run on MacOS
+    - use the `gmake` (_GNU make_) utility installed via `homebrew`
+        - ℹ️ `make` is available on MacOS and may be fine to use with _Kubeflow Notebooks 2.0_
 - use `podman`
 
 # Setup

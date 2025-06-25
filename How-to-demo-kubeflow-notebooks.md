@@ -669,3 +669,17 @@ You should expect to see a Kubeflow Notebooks 2.0 landing screen as below:
 ![image](https://github.com/user-attachments/assets/39a374fe-1a7c-4747-a87a-3bde57ad2908)
 
 - 💡 If the page loads... 🎉 **CONGRATULATIONS** 🎉 The `frontend` setup is complete.
+
+# Next Steps
+
+At this point - your system has the following components all running on your machine.
+- `controller`
+    - _within `kind` cluster_
+- `backend`
+    - _in a terminal session_
+- `frontend`
+    - _in a terminal session_
+
+It is important to note that we have **NOT** created any actual Kubeflow Notebooks 2.0 custom resources.  I will leave that as an _exercise for the reader_ 😈 
+- [Sample WorkspaceKind](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml)
+- [Sample Workspace](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml)

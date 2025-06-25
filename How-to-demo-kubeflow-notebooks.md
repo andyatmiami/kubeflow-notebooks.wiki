@@ -18,6 +18,13 @@ As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d
     go version go1.23.2 darwin/arm64
     ```
 
+- `node`
+
+    ```
+    ➜ ~/ $ node --version
+    v22.14.0
+    ```
+
 - `kubectl`
 
     ```
@@ -575,3 +582,90 @@ You should expect to see a Swagger UI as below:
 
 ![image](https://github.com/user-attachments/assets/9ce33417-44f8-4901-85dc-132d0c9e3f8a)
 - 💡 If the page loads... 🎉 **CONGRATULATIONS** 🎉 The `backend` setup is complete.
+
+## Frontend
+
+⚠️ This will result in a process that stays running in your terminal (unless/until it aborts and/or you explicitly kill it).  It is a good idea to have a dedicated terminal session open and "reserved".  In MacOS - I will typically add a custom "Title" to the terminal to stay organized.
+
+`➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo/frontend-demo`
+
+`➜ frontend-demo/ git:((HEAD detached at charles/notebooks-v2-workspace-kind-creation-podconfig)) $ cd workspaces/frontend`
+
+`➜ frontend/ git:((HEAD detached at charles/notebooks-v2-workspace-kind-creation-podconfig)) $ npm ci`
+```
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+
+> kubeflow-workspaces-frontend@0.0.1 prepare
+> cd ../../ && husky workspaces/frontend/.husky
+
+
+added 1733 packages, and audited 1734 packages in 15s
+
+302 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm notice
+npm notice New major version of npm available! 10.9.2 -> 11.4.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.4.2
+npm notice To update run: npm install -g npm@11.4.2
+npm notice
+```
+
+`➜ frontend/ git:((HEAD detached at charles/notebooks-v2-workspace-kind-creation-podconfig)) $ npm run start:dev`
+```
+
+> kubeflow-workspaces-frontend@0.0.1 start:dev
+> cross-env STYLE_THEME=$npm_config_theme webpack serve --hot --color --config ./config/webpack.dev.js
+
+<i> [webpack-dev-server] [HPM] Proxy created: /api  -> [object Object]
+<i> [webpack-dev-server] Project is running at:
+<i> [webpack-dev-server] Loopback: http://localhost:9000/, http://[::1]:9000/
+<i> [webpack-dev-server] Content not from webpack is served from '/Users/astonebe/Development/Code/GitHub/Demo/frontend-demo/workspaces/frontend/dist' directory
+<i> [webpack-dev-server] 404s will fallback to '/index.html'
+assets by chunk 246 KiB (auxiliary name: main)
+  assets by info 10.8 KiB [immutable]
+    asset 454169a89905b187b95d6f8145c7e223.svg 10.3 KiB [emitted] [immutable] [from: src/images/logo-dark-theme.svg] (auxiliary name: main)
+    asset f34ddd94cdef8b7307bd.woff2 78 bytes [emitted] [immutable] [from: node_modules/@patternfly/react-core/dist/styles/assets/fonts/RedHatDisplay/RedHatDisplayVF-Italic.woff2] (auxiliary name: main)
+    + 6 assets
+  assets by path fonts/*.woff2 236 KiB
+    asset fonts/RedHatDisplayVF-Italic.woff2 40.6 KiB [emitted] [from: node_modules/@patternfly/react-core/dist/styles/assets/fonts/RedHatDisplay/RedHatDisplayVF-Italic.woff2] (auxiliary name: main)
+    asset fonts/RedHatTextVF-Italic.woff2 40.2 KiB [emitted] [from: node_modules/@patternfly/react-core/dist/styles/assets/fonts/RedHatText/RedHatTextVF-Italic.woff2] (auxiliary name: main)
+    + 5 assets
+assets by path images/ 21.7 KiB
+  asset images/logo-dark-theme.svg 10.3 KiB [emitted] [from: src/images/logo-dark-theme.svg] [copied]
+  asset images/logo.svg 10.3 KiB [emitted] [from: src/images/logo.svg] [copied]
+  asset images/favicon.ico 1.12 KiB [emitted] [from: src/images/favicon.ico] [copied]
+asset main.bundle.js 19 MiB [emitted] (name: main)
+asset index.html 819 bytes [emitted]
+orphan modules 7.48 MiB [orphan] 8040 modules
+runtime modules 27.8 KiB 15 modules
+cacheable modules 6.22 MiB (javascript) 503 bytes (asset)
+  modules by path ./node_modules/ 5.84 MiB (javascript) 503 bytes (asset) 888 modules
+  modules by path ./src/ 393 KiB
+    modules by path ./src/app/ 260 KiB 91 modules
+    modules by path ./src/shared/ 133 KiB
+      modules by path ./src/shared/components/*.tsx 16.9 KiB 5 modules
+      modules by path ./src/shared/api/*.ts 10.8 KiB 5 modules
+      modules by path ./src/shared/utilities/*.ts 14.1 KiB 4 modules
+      modules by path ./src/shared/mock/*.ts 21.4 KiB 3 modules
+      modules by path ./src/shared/style/*.scss 69.4 KiB 2 modules
+    ./src/index.tsx 545 bytes [built] [code generated]
+    ./src/images/logo-dark-theme.svg 80 bytes [built] [code generated]
+  data:image/svg+xml,%3Csvg xmlns=%27.. 324 bytes [built] [code generated]
+webpack 5.95.0 compiled successfully in 4627 ms
+Type-checking in progress...
+No errors found.
+```
+- 💡 This command does not terminate
+
+As a quick "sanity check" that things are working as expected - you can navigate to the following URL in your browser:
+- http://localhost:9000/
+
+You should expect to see a Kubeflow Notebooks 2.0 landing screen as below:
+
+![image](https://github.com/user-attachments/assets/39a374fe-1a7c-4747-a87a-3bde57ad2908)
+
+- 💡 If the page loads... 🎉 **CONGRATULATIONS** 🎉 The `frontend` setup is complete.

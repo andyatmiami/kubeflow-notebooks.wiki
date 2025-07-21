@@ -275,6 +275,24 @@ mutatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook c
 validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
 ```
 
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/cert-manager/kubeflow-issuer/base`
+```
+clusterissuer.cert-manager.io/kubeflow-self-signing-issuer created
+```
+
+To makek sure all manifests have been successfully applied and workloads running - the following 2 commands should then also execute and exit cleanly.
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pod -l 'app in (cert-manager,webhook)' --timeout=180s -n cert-manager`
+```
+pod/cert-manager-5f864bbfd-b8rfx condition met
+pod/cert-manager-webhook-5987c7ff58-kqzmc condition met
+```
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod endpoints -l 'app in (cert-manager,webhook)' --timeout=180s -n cert-manager`
+```
+endpoints/cert-manager condition met
+endpoints/cert-manager-webhook condition met
+```
 
 ***
 

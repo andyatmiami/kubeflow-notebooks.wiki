@@ -474,6 +474,9 @@ With the `port-forward` active - you should be able to access the Central Dashbo
 <img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
 - ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 
+
+***
+
 💡 **Regarding resource requirements...**
 
 My `podman` `machine` resource allocation:
@@ -504,6 +507,10 @@ And then a runtime view of resource utilization:
 ID            NAME                    CPU %       MEM USAGE / LIMIT  MEM %       NET IO             BLOCK IO           PIDS        CPU TIME       AVG CPU %
 24f98c9fe3f9  kubeflow-control-plane  18.62%      1.023GB / 10.39GB  9.84%       326.3MB / 22.43MB  62.93MB / 2.419GB  525         17m54.153616s  19.38%
 ```
+
+So an "empty" / vanilla Central Dashboard deployment seems to take (_approximately_):
+- 1 CPU
+- 1 GB memory
 
 # `kubeflow/notebooks`
 

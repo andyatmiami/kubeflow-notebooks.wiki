@@ -82,6 +82,196 @@ As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d
     ➜ ~/ $ kind version
     ```
 
+## Prep `kind` cluster
+
+
+### Start from scratch 
+
+⚠️ Kubeflow Central Dashboard (depending on the components it includes) can require a non-trivial amount of system resources when running locally on a `kind` cluster.  As such - its probably worthwhile to ensure you don't have multiple kind clusters running to "free up resources"
+
+`$ kind get clusters`
+```kind
+kind-notebooks
+notebooks-e2e```
+
+In the event your `kind get clusters` command returns anything - they can be deleted via the following command:
+- `kind delete cluster --name <name from get command>`
+
+```
+$ kind delete cluster --name kind
+Deleting cluster "kind" ...
+Deleted nodes: ["kind-control-plane"]
+
+$ kind delete cluster --name kind-notebooks
+Deleting cluster "kind-notebooks" ...
+Deleted nodes: ["kind-notebooks-control-plane" "kind-notebooks-worker"]
+
+$ kind delete cluster --name notebooks-e2e
+Deleting cluster "notebooks-e2e" ...
+Deleted nodes: ["notebooks-e2e-control-plane" "notebooks-e2e-worker"]
+```
+
+With all pre-existing clusters deleted - you can then create a new cluster we will use to set up Central Dashboard
+
+```
+cat <<EOF | KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster --name=kubeflow --config=-
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  image: kindest/node:v1.32.0@sha256:c48c62eac5da28cdadcf560d1d8616cfa6783b58f0d94cf63ad1bf49600cb027
+  kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        "service-account-issuer": "https://kubernetes.default.svc"
+        "service-account-signing-key-file": "/etc/kubernetes/pki/sa.key"
+EOF
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#create-kind-cluster
+
+```
+using podman due to KIND_EXPERIMENTAL_PROVIDER
+enabling experimental podman provider
+Creating cluster "kubeflow" ...
+ ✓ Ensuring node image (kindest/node:v1.32.0) 🖼 
+ ✓ Preparing nodes 📦  
+ ✓ Writing configuration 📜 
+ ✓ Starting control-plane 🕹️ 
+ ✓ Installing CNI 🔌 
+ ✓ Installing StorageClass 💾 
+Set kubectl context to "kind-kubeflow"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-kubeflow
+
+Thanks for using kind! 😊
+```
+
+`$ kind get clusters`
+```
+kubeflow
+```
+
+`$ docker login`
+```
+
+USING WEB-BASED LOGIN
+To sign in with credentials on the command line, use 'docker login -u <username>'
+
+Your one-time device confirmation code is: XXXX-XXXX
+Press ENTER to open your browser or submit your device code here: https://login.docker.com/activate
+
+Waiting for authentication in the browser…
+
+WARNING! Your password will be stored unencrypted in /Users/astonebe/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credential-stores
+
+Login Succeeded
+```
+
+`$ kubectl create secret generic regcred --from-file=.dockerconfigjson=$HOME/.docker/config.json --type=kubernetes.io/dockerconfigjson`
+```
+secret/regcred created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#create-a-secret-based-on-existing-credentials-to-pull-the-images
+
+`$ kubectl get secrets -A`
+```
+NAMESPACE     NAME                     TYPE                             DATA   AGE
+default       regcred                  kubernetes.io/dockerconfigjson   1      56s
+kube-system   bootstrap-token-abcdef   bootstrap.kubernetes.io/token    6      7m19s
+```
+
+
+### Install core Kubeflow dependencies
+
+Manifests for core/common components can be found in https://github.com/kubeflow/manifests.  Clone this repo to work with the manifests from the command line easily.
+
+`$ git clone https://github.com/kubeflow/manifests kubeflow-manifests`
+```
+Cloning into 'kubeflow-manifests'...
+remote: Enumerating objects: 34117, done.
+remote: Counting objects: 100% (400/400), done.
+remote: Compressing objects: 100% (268/268), done.
+remote: Total 34117 (delta 241), reused 153 (delta 124), pack-reused 33717 (from 4)
+Receiving objects: 100% (34117/34117), 47.12 MiB | 50.90 MiB/s, done.
+Resolving deltas: 100% (20343/20343), done.
+```
+- ⚠️ Make sure you run this in the directory where you normally stored your `git` repos
+- ℹ️ The above command creates a folder called `kubeflow-manifests` to simply make it more obvious
+    - By default, a folder named `manifests` would be created - which is _unfortunately vague_
+
+`$ cd kubeflow-manifests`
+- ℹ️ Need to make sure you `cd` into the directory after checkout!
+
+`➜ kubeflow-manifests/ git:(master) $ git status`
+```
+On branch master
+Your branch is up to date with 'origin/master'.
+
+nothing to commit, working tree clean
+```
+
+#### Install `cert-manager`
+
+💡 Following instructions adopted from https://github.com/kubeflow/manifests?tab=readme-ov-file#cert-manager
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/cert-manager/base`
+```
+namespace/cert-manager created
+customresourcedefinition.apiextensions.k8s.io/certificaterequests.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/certificates.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/challenges.acme.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/clusterissuers.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/issuers.cert-manager.io created
+customresourcedefinition.apiextensions.k8s.io/orders.acme.cert-manager.io created
+serviceaccount/cert-manager created
+serviceaccount/cert-manager-cainjector created
+serviceaccount/cert-manager-webhook created
+role.rbac.authorization.k8s.io/cert-manager-tokenrequest created
+role.rbac.authorization.k8s.io/cert-manager-webhook:dynamic-serving created
+role.rbac.authorization.k8s.io/cert-manager-cainjector:leaderelection created
+role.rbac.authorization.k8s.io/cert-manager:leaderelection created
+clusterrole.rbac.authorization.k8s.io/cert-manager-cainjector created
+clusterrole.rbac.authorization.k8s.io/cert-manager-cluster-view created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-approve:cert-manager-io created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-certificates created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-certificatesigningrequests created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-challenges created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-clusterissuers created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-ingress-shim created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-issuers created
+clusterrole.rbac.authorization.k8s.io/cert-manager-controller-orders created
+clusterrole.rbac.authorization.k8s.io/cert-manager-edit created
+clusterrole.rbac.authorization.k8s.io/cert-manager-view created
+clusterrole.rbac.authorization.k8s.io/cert-manager-webhook:subjectaccessreviews created
+rolebinding.rbac.authorization.k8s.io/cert-manager-cert-manager-tokenrequest created
+rolebinding.rbac.authorization.k8s.io/cert-manager-webhook:dynamic-serving created
+rolebinding.rbac.authorization.k8s.io/cert-manager-cainjector:leaderelection created
+rolebinding.rbac.authorization.k8s.io/cert-manager:leaderelection created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-cainjector created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-approve:cert-manager-io created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-certificates created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-certificatesigningrequests created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-challenges created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-clusterissuers created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-ingress-shim created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-issuers created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-controller-orders created
+clusterrolebinding.rbac.authorization.k8s.io/cert-manager-webhook:subjectaccessreviews created
+service/cert-manager created
+service/cert-manager-cainjector created
+service/cert-manager-webhook created
+deployment.apps/cert-manager created
+deployment.apps/cert-manager-cainjector created
+deployment.apps/cert-manager-webhook created
+mutatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
+validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
+```
+
 ## Prep various code branches
 
 ⚠️ Given the slow rate at which pull requests are getting merged, demo'ing a feature generally involves running various "components" of _Kubeflow Notebooks 2.0_ on different branches.  This guide will assume each "component" below will be ran from a distinct branch:

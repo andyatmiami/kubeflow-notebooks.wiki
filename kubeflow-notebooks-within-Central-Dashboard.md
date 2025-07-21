@@ -90,11 +90,14 @@ As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d
 ⚠️ Kubeflow Central Dashboard (depending on the components it includes) can require a non-trivial amount of system resources when running locally on a `kind` cluster.  As such - its probably worthwhile to ensure you don't have multiple kind clusters running to "free up resources"
 
 `$ kind get clusters`
-```kind
-kind-notebooks
-notebooks-e2e```
 
-In the event your `kind get clusters` command returns anything - they can be deleted via the following command:
+```
+kind
+kind-notebooks
+notebooks-e2e
+```
+
+In the event your `kind get clusters` command returns any existing clusters - they can be deleted via the following command:
 - `kind delete cluster --name <name from get command>`
 
 ```

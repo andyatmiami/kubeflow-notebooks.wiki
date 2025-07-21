@@ -514,208 +514,80 @@ So an "empty" / vanilla Central Dashboard deployment seems to take (_approximate
 
 # `kubeflow/notebooks`
 
+I will assume any developer reading this guide has **already** forked and cloned [`kubeflow/notebooks`](https://github.com/kubeflow/notebooks).  To follow along with the following section, as outlined in the onset of this document, you will need to use an _experimental_ branch I have created:"
+- [`experimental/remote-deployment`](https://github.com/andyatmiami/kubeflow-notebooks/tree/experimental/remote-deployment)
 
-***
-***
+You can add my `kubeflow/notebooks` fork to your local repo as follows:
 
-# IGNORE EVERYTHING BELOW THIS POINT (WIP)
+`$ git remote add andy https://github.com/andyatmiami/kubeflow-notebooks.git`
+- 💡 Make sure you run this command from within your locally checked out `kubeflow/notebooks` repo!
 
-## Prep various code branches
+After adding the _remote_ - you can then `fetch` from it to "get the goods":
 
-⚠️ Given the slow rate at which pull requests are getting merged, demo'ing a feature generally involves running various "components" of _Kubeflow Notebooks 2.0_ on different branches.  This guide will assume each "component" below will be ran from a distinct branch:
-- `controller`
-    - will use [`notebooks-v2`](https://github.com/kubeflow/notebooks/tree/notebooks-v2) branch for the sake of this guide
-- `backend`
-    - will use [`#278`](https://github.com/asaadbalum/notebooks/tree/%23278) branch for the sake of this guide
-        - 💡 Note this branch is from a developer's fork of an unmerged PR
-- `frontend`
-    - will use [`notebooks-v2-workspace-kind-creation-podconfig`](https://github.com/thaorell/kubeflow-notebooks/tree/notebooks-v2-workspace-kind-creation-podconfig) branch for the sake of this guide
-        - 💡 Note this branch is from a developer's fork of an unmerged PR
+`$ git fetch andy`
+```
+remote: Enumerating objects: 382, done.
+remote: Counting objects: 100% (189/189), done.
+remote: Compressing objects: 100% (60/60), done.
+remote: Total 382 (delta 142), reused 145 (delta 126), pack-reused 193 (from 3)
+Receiving objects: 100% (382/382), 124.86 KiB | 20.81 MiB/s, done.
+Resolving deltas: 100% (192/192), completed with 41 local objects.
+From https://github.com/andyatmiami/kubeflow-notebooks
+...
+ * [new branch]      experimental/remote-deployment            -> andy/experimental/remote-deployment
+...
+```
 
-As demos (for now) require running services on your local workstation, and we need to interact with multiple branches, it's a good idea to create separate local repos for each of the components.
+And then finally, you can `checkout` the branch of interest:
 
-To avoid confusing yourself on which folders in your machine are "for demo" vs. "for active development" - its probably a good idea to create a specific directory for your demo setup.
+`$ git checkout andy/experimental/remote-deployment`
+```
+Note: switching to 'andy/experimental/remote-deployment'.
 
-- `➜ ~/ $ demo_dir="${HOME}/Development/Code/GitHub/Demo"; mkdir -p "${demo_dir}"; cd "${demo_dir}"`
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
 
-### Checkout `controller` code
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
 
-1. `➜ ~/ $ demo_dir="controller-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
+  git switch -c <new-branch-name>
 
-    ```
-    Cloning into 'controller-demo'...
-    remote: Enumerating objects: 2217, done.
-    remote: Counting objects: 100% (95/95), done.
-    remote: Compressing objects: 100% (84/84), done.
-    remote: Total 2217 (delta 33), reused 41 (delta 8), pack-reused 2122 (from 2)
-    Receiving objects: 100% (2217/2217), 1.57 MiB | 29.30 MiB/s, done.
-    Resolving deltas: 100% (1200/1200), done.
-    ```
+Or undo this operation with:
 
-1. `➜ controller-demo/ git:(main) $ git checkout notebooks-v2`
+  git switch -
 
-    ```
-    branch 'notebooks-v2' set up to track 'origin/notebooks-v2'.
-    Switched to a new branch 'notebooks-v2'
-    ```
+Turn off this advice by setting config variable advice.detachedHead to false
 
-💡 Note we didn't need to add any _remote registry_ here as the `notebooks-v2` branch exists on the repo we cloned
+HEAD is now at cbca826 experiment(routing): end-to-end traffic flowing from a single branch
+```
 
+The rest of this section will assume you are on the `experimental/remote-deployment` from my fork.
 
-### Checkout `backend` code
-
-1. `➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo`
-
-1. `$ demo_dir="backend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
-
-    ```
-    Cloning into 'backend-demo'...
-    remote: Enumerating objects: 2217, done.
-    remote: Counting objects: 100% (100/100), done.
-    remote: Compressing objects: 100% (84/84), done.
-    remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
-    Receiving objects: 100% (2217/2217), 1.57 MiB | 23.36 MiB/s, done.
-    Resolving deltas: 100% (1201/1201), done.
-    ```
-
-1. `➜ backend-demo/ git:(main) $ git remote add asaad https://github.com/asaadbalum/notebooks.git`
-
-1. `➜ backend-demo/ git:(main) $ git fetch asaad`
-
-    ```
-    remote: Enumerating objects: 46, done.
-    remote: Counting objects: 100% (32/32), done.
-    remote: Compressing objects: 100% (6/6), done.
-    remote: Total 46 (delta 26), reused 29 (delta 26), pack-reused 14 (from 2)
-    Unpacking objects: 100% (46/46), 12.41 KiB | 488.00 KiB/s, done.
-    From https://github.com/asaadbalum/notebooks
-     * [new branch]      #278             -> asaad/#278
-     * [new branch]      RHOAIENG-16238   -> asaad/RHOAIENG-16238
-     * [new branch]      RHOAIENG-16238-2 -> asaad/RHOAIENG-16238-2
-     * [new branch]      RHOAIENG-16287-2 -> asaad/RHOAIENG-16287-2
-     * [new branch]      main             -> asaad/main
-     * [new branch]      notebooks-v2     -> asaad/notebooks-v2
-    ```
-
-1. `➜ controller-demo/ git:(main) $ git checkout asaad/#278`
-    ```
-    Note: switching to 'asaad/#278'.
-    
-    You are in 'detached HEAD' state. You can look around, make experimental
-    changes and commit them, and you can discard any commits you make in this
-    state without impacting any branches by switching back to a branch.
-    
-    If you want to create a new branch to retain commits you create, you may
-    do so (now or later) by using -c with the switch command. Example:
-    
-      git switch -c <new-branch-name>
-    
-    Or undo this operation with:
-    
-      git switch -
-    
-    Turn off this advice by setting config variable advice.detachedHead to false
-    
-    HEAD is now at bdc9cfc feat(ws): Notebooks 2.0 // Backend // API that allows frontend to upload a YAML file containing a full new WorkspaceKind definition
-    ```
-
-💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
-
-### Checkout `frontend` code
-
-1. `➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo`
-
-1. `➜ ~/ $ demo_dir="frontend-demo"; git clone https://github.com/kubeflow/notebooks.git "${demo_dir}"; cd "${demo_dir}"`
-    ```
-    Cloning into 'frontend-demo'...
-    remote: Enumerating objects: 2217, done.
-    remote: Counting objects: 100% (100/100), done.
-    remote: Compressing objects: 100% (84/84), done.
-    remote: Total 2217 (delta 34), reused 46 (delta 13), pack-reused 2117 (from 2)
-    Receiving objects: 100% (2217/2217), 1.57 MiB | 35.82 MiB/s, done.
-    Resolving deltas: 100% (1201/1201), done.
-    ```
-
-1. `➜ backend-demo/ git:(main) $ git remote add charles https://github.com/thaorell/kubeflow-notebooks.git`
-
-1. `➜ backend-demo/ git:(main) $ git fetch charles`
-    ```
-    remote: Enumerating objects: 346, done.
-    remote: Counting objects: 100% (251/251), done.
-    remote: Compressing objects: 100% (49/49), done.
-    remote: Total 346 (delta 216), reused 222 (delta 200), pack-reused 95 (from 2)
-    Receiving objects: 100% (346/346), 68.95 KiB | 17.24 MiB/s, done.
-    Resolving deltas: 100% (243/243), completed with 66 local objects.
-    From https://github.com/thaorell/kubeflow-notebooks
-     * [new branch]      main                                            -> charles/main
-     * [new branch]      notebooks-v1                                    -> charles/notebooks-v1
-     * [new branch]      notebooks-v2                                    -> charles/notebooks-v2
-     * [new branch]      notebooks-v2-filter-chip-label                  -> charles/notebooks-v2-filter-chip-label
-     * [new branch]      notebooks-v2-workspace-creation-secrets-select  -> charles/notebooks-v2-workspace-creation-secrets-select
-     * [new branch]      notebooks-v2-workspace-creation-ui-enhancements -> charles/notebooks-v2-workspace-creation-ui-enhancements
-     * [new branch]      notebooks-v2-workspace-kind-creation            -> charles/notebooks-v2-workspace-kind-creation
-     * [new branch]      notebooks-v2-workspace-kind-creation-images     -> charles/notebooks-v2-workspace-kind-creation-images
-     * [new branch]      notebooks-v2-workspace-kind-creation-podconfig  -> charles/notebooks-v2-workspace-kind-creation-podconfig
-     * [new branch]      notebooks-v2-workspace-kind-creation-properties -> charles/notebooks-v2-workspace-kind-creation-properties
-     * [new branch]      notebooks-v2-workspaces-connect-button-sizing   -> charles/notebooks-v2-workspaces-connect-button-sizing
-     * [new branch]      persist-namespace                               -> charles/persist-namespace
-    ```
-
-1. `➜ controller-demo/ git:(main) $ git checkout charles/notebooks-v2-workspace-kind-creation-podconfig`
-    ```
-    Note: switching to 'charles/notebooks-v2-workspace-kind-creation-podconfig'.
-    
-    You are in 'detached HEAD' state. You can look around, make experimental
-    changes and commit them, and you can discard any commits you make in this
-    state without impacting any branches by switching back to a branch.
-    
-    If you want to create a new branch to retain commits you create, you may
-    do so (now or later) by using -c with the switch command. Example:
-    
-      git switch -c <new-branch-name>
-    
-    Or undo this operation with:
-    
-      git switch -
-    
-    Turn off this advice by setting config variable advice.detachedHead to false
-    
-    HEAD is now at d58cacc Improve Resource input
-    ```
-
-💡 It's totally fine to more or less ignore this `'detached HEAD' state` warning.  As we are merely interested in running this code, it will not affect our desired outcome.
-
-
-
-# Building and Running Kubeflow Notebooks 2.0 Components
 
 ## Controller
 
-1. `➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo/controller-demo`
+1. `➜ kubeflow-notebooks/ git:(experimental/remote-deployment) $ cd workspaces/controller`
 
-1. `➜ controller-demo/ git:(notebooks-v2) $ cd workspaces/controller/`
-
-1. `➜ controller/ git:(notebooks-v2) $ gmake`
+1. `➜ controller/ git:(experimental/remote-deployment) $ gmake`
 
     ```
-    mkdir -p /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin
-    Downloading sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.4
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen object:headerFile="hack/boilerplate.go.txt" paths="./..."
     go fmt ./...
     go vet ./...
     go build -o bin/manager cmd/main.go
     ```
 
-2. `➜ controller/ git:(notebooks-v2) $ gmake docker-build IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625`
+1. `➜ controller/ git:(experimental/remote-deployment) $ gmake docker-build IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio`
 
     ```
-    docker build -t quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625 .
+    docker build -t quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio .
     DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
                 Install the buildx component to build images with BuildKit:
                 https://docs.docker.com/go/buildx/
     
-    Sending build context to Docker daemon  757.8kB
+    Sending build context to Docker daemon  972.3kB
     [1/2] STEP 1/11: FROM golang:1.22 AS builder
     [1/2] STEP 2/11: ARG TARGETOS
     --> Using cache a566902b394ef230db40d831da30831621a099f6df66590cc91968fb51befdca
@@ -739,57 +611,41 @@ To avoid confusing yourself on which folders in your machine are "for demo" vs. 
     --> Using cache 9a7353dbb43efe9cfb0eddb52c362ee386c9d7861be4427d26543a4d2a3d8744
     --> 9a7353dbb43e
     [1/2] STEP 9/11: COPY api/ api/
-    --> Using cache 7502c3c0756cc372fa79f9d609db742d434631c4476efec74084508f89144947
-    --> 7502c3c0756c
+    --> 40f48533f61b
     [1/2] STEP 10/11: COPY internal/ internal/
-    --> Using cache 6982899a479761b77d91939bf22609ec9ded75bbdaf1deb26b8a202140f69b0e
-    --> 6982899a4797
+    --> 401998958eb2
     [1/2] STEP 11/11: RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o manager cmd/main.go
-    --> Using cache a948081b85625d6c5eb481804918a8502a05abee0fc36d0fdbafa905e6eefef1
-    --> a948081b8562
+    --> 42bc8f342f31
     [2/2] STEP 1/5: FROM gcr.io/distroless/static:nonroot
     [2/2] STEP 2/5: WORKDIR /
     --> Using cache 47303f9a006c7000f7546a05b7876da24eea3a88491a94fe111f5e6edd0cb4cc
     --> 47303f9a006c
     [2/2] STEP 3/5: COPY --from=builder /workspace/manager .
-    --> Using cache 06dabcfcc51c1d110ab00e17345ad622ce420ac917d98eb339e64af782e3f6d0
-    --> 06dabcfcc51c
+    --> 851ac53ab187
     [2/2] STEP 4/5: USER 65532:65532
-    --> Using cache f0d4f63d9ecd6591916b01e3c9eb138b48106ba222af6d066aaf60277f7148cd
-    --> f0d4f63d9ecd
+    --> 4c939494b017
     [2/2] STEP 5/5: ENTRYPOINT ["/manager"]
-    --> Using cache 0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b
-    [2/2] COMMIT quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
-    --> 0c2ac88257fe
-    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
-    0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b
-    Successfully built 0c2ac88257fe
-    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
+    [2/2] COMMIT quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio
+    --> f6a905b84b35
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio
+    f6a905b84b35bf6e8db3a5352cfd42c3840cd0614d648048765fe1a07dc3ebdd
+    Successfully built f6a905b84b35
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio
     ```
     - 💡 Note that the `docker-build` `Makefile` target does **NOT** actually `push` this built image to a remote registry.  That only occurs when invoking `docker-push`.  As such, you are fine to use this command _verbatim_ safely
         - You can also change the `IMG` parameter to a more suitable value if you prefer (_just make sure subsequent steps reflect that value_)
 
-1. `➜ controller/ git:(notebooks-v2) $ podman images | grep controller-demo-20250625`
+
+1. `➜ controller/ git:(experimental/remote-deployment) $ kind load docker-image quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio --name kubeflow`
 
     ```
-    quay.io/rh-ee-astonebe/kubeflow-notebooks-v2  controller-demo-20250625  0c2ac88257fe  8 days ago    59 MB
+    Image: "quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio" with ID "sha256:f6a905b84b35bf6e8db3a5352cfd42c3840cd0614d648048765fe1a07dc3ebdd" not yet present on node "kubeflow-control-plane", loading...
     ```
-
-1. `➜ controller/ git:(notebooks-v2) $ kubectl config current-context`
-
-    ```
-    kind-kind
-    ```
-    - 💡 If following this guide for the first time, this step isn't really necessary - as configured `kind` as outlined above will have already set your _k8s context_ to `kind-kind`.  But its always good to double-check to make sure the cluster you are interacting with is in fact what you expect!!!
-
-1. `➜ controller/ git:(notebooks-v2) $ kind load docker-image quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625 --name kind`
-
-    ```
-    Image: "quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625" with ID "sha256:0c2ac88257fe9beb2ef43aebaa4c0ffd11532891c6a17e918084b7a74925885b" not yet present on node "kind-control-plane", loading...
-    ```
-    - 💡 When using the "default" `kind` cluster name, you don't have to provide the `--name` argument.  However, I always like being **explicit**
-        - ℹ️ Note (annoyingly) that the `kubectl config current-context` output has a `kind-` prefix on the actual `kind` instance name
+    - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
     - 💡 This command will attempt to load the image from your local image registry.
+
+⚠️ ⚠️ ⚠️  BELOW STILL WIP ⚠️ ⚠️ ⚠️
+***
 
 1. `➜ controller/ git:(notebooks-v2) $ kubectl apply -k config/samples/common/`
     
@@ -885,6 +741,16 @@ To avoid confusing yourself on which folders in your machine are "for demo" vs. 
     ```
 
 💡 If all pods are listed in `Running` state... 🎉 **CONGRATULATIONS** 🎉 The `controller` setup is complete.
+
+
+***
+***
+
+# IGNORE EVERYTHING BELOW THIS POINT (WIP)
+
+
+# Building and Running Kubeflow Notebooks 2.0 Components
+
 
 ## Backend
 

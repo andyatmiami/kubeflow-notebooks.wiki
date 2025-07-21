@@ -474,6 +474,10 @@ With the `port-forward` active - you should be able to access the Central Dashbo
 <img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
 - ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 
+# `kubeflow/notebooks`
+
+
+***
 ***
 
 # IGNORE EVERYTHING BELOW THIS POINT (WIP)

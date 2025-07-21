@@ -306,183 +306,193 @@ Manifests for core/common components can be found in https://github.com/kubeflow
 
 #### Install `istio`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-crds/base`
-```
-customresourcedefinition.apiextensions.k8s.io/authorizationpolicies.security.istio.io created
-customresourcedefinition.apiextensions.k8s.io/destinationrules.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/envoyfilters.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/gateways.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/peerauthentications.security.istio.io created
-customresourcedefinition.apiextensions.k8s.io/proxyconfigs.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/requestauthentications.security.istio.io created
-customresourcedefinition.apiextensions.k8s.io/serviceentries.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/sidecars.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/telemetries.telemetry.istio.io created
-customresourcedefinition.apiextensions.k8s.io/virtualservices.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/wasmplugins.extensions.istio.io created
-customresourcedefinition.apiextensions.k8s.io/workloadentries.networking.istio.io created
-customresourcedefinition.apiextensions.k8s.io/workloadgroups.networking.istio.io created
-```
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-crds/base`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-namespace/base`
-```
-namespace/istio-system created
-```
+    ```
+    customresourcedefinition.apiextensions.k8s.io/authorizationpolicies.security.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/destinationrules.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/envoyfilters.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/gateways.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/peerauthentications.security.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/proxyconfigs.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/requestauthentications.security.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/serviceentries.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/sidecars.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/telemetries.telemetry.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/virtualservices.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/wasmplugins.extensions.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/workloadentries.networking.istio.io created
+    customresourcedefinition.apiextensions.k8s.io/workloadgroups.networking.istio.io created
+    ```
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-install/overlays/oauth2-proxy`
-```
-serviceaccount/istio-ingressgateway-service-account created
-serviceaccount/istio-reader-service-account created
-serviceaccount/istiod created
-serviceaccount/istio-cni created
-role.rbac.authorization.k8s.io/istio-ingressgateway-sds created
-role.rbac.authorization.k8s.io/istiod created
-clusterrole.rbac.authorization.k8s.io/istio-cni created
-clusterrole.rbac.authorization.k8s.io/istio-cni-repair-role created
-clusterrole.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
-clusterrole.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
-clusterrole.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
-rolebinding.rbac.authorization.k8s.io/istio-ingressgateway-sds created
-rolebinding.rbac.authorization.k8s.io/istiod created
-clusterrolebinding.rbac.authorization.k8s.io/istio-cni created
-clusterrolebinding.rbac.authorization.k8s.io/istio-cni-repair-rolebinding created
-clusterrolebinding.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
-clusterrolebinding.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
-clusterrolebinding.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
-configmap/istio created
-configmap/istio-sidecar-injector created
-configmap/values created
-configmap/istio-cni-config created
-service/istio-ingressgateway created
-service/istiod created
-deployment.apps/istio-ingressgateway created
-deployment.apps/istiod created
-Warning: spec.template.metadata.annotations[container.apparmor.security.beta.kubernetes.io/install-cni]: deprecated since v1.30; use the "appArmorProfile" field instead
-daemonset.apps/istio-cni-node created
-horizontalpodautoscaler.autoscaling/istio-ingressgateway created
-horizontalpodautoscaler.autoscaling/istiod created
-gateway.networking.istio.io/istio-ingressgateway created
-authorizationpolicy.security.istio.io/global-deny-all created
-authorizationpolicy.security.istio.io/istio-ingressgateway created
-mutatingwebhookconfiguration.admissionregistration.k8s.io/istio-sidecar-injector created
-validatingwebhookconfiguration.admissionregistration.k8s.io/istio-validator-istio-system created
-```
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-namespace/base`
+
+    ```
+    namespace/istio-system created
+    ```
+
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-install/overlays/oauth2-proxy`
+
+    ```
+    serviceaccount/istio-ingressgateway-service-account created
+    serviceaccount/istio-reader-service-account created
+    serviceaccount/istiod created
+    serviceaccount/istio-cni created
+    role.rbac.authorization.k8s.io/istio-ingressgateway-sds created
+    role.rbac.authorization.k8s.io/istiod created
+    clusterrole.rbac.authorization.k8s.io/istio-cni created
+    clusterrole.rbac.authorization.k8s.io/istio-cni-repair-role created
+    clusterrole.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
+    clusterrole.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
+    clusterrole.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
+    rolebinding.rbac.authorization.k8s.io/istio-ingressgateway-sds created
+    rolebinding.rbac.authorization.k8s.io/istiod created
+    clusterrolebinding.rbac.authorization.k8s.io/istio-cni created
+    clusterrolebinding.rbac.authorization.k8s.io/istio-cni-repair-rolebinding created
+    clusterrolebinding.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
+    clusterrolebinding.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
+    clusterrolebinding.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
+    configmap/istio created
+    configmap/istio-sidecar-injector created
+    configmap/values created
+    configmap/istio-cni-config created
+    service/istio-ingressgateway created
+    service/istiod created
+    deployment.apps/istio-ingressgateway created
+    deployment.apps/istiod created
+    Warning: spec.template.metadata.annotations[container.apparmor.security.beta.kubernetes.io/install-cni]: deprecated since v1.30; use the "appArmorProfile" field instead
+    daemonset.apps/istio-cni-node created
+    horizontalpodautoscaler.autoscaling/istio-ingressgateway created
+    horizontalpodautoscaler.autoscaling/istiod created
+    gateway.networking.istio.io/istio-ingressgateway created
+    authorizationpolicy.security.istio.io/global-deny-all created
+    authorizationpolicy.security.istio.io/istio-ingressgateway created
+    mutatingwebhookconfiguration.admissionregistration.k8s.io/istio-sidecar-injector created
+    validatingwebhookconfiguration.admissionregistration.k8s.io/istio-validator-istio-system created
+    ```
 
 💡 To make sure all manifests have been successfully applied and workloads running - the following command should then also execute and exit cleanly.
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s`
-```
-pod/istio-ingressgateway-547db5c8dd-ls5ks condition met
-pod/istiod-5fbdbdb45-2dbs5 condition met
-```
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s`
+
+    ```
+    pod/istio-ingressgateway-547db5c8dd-ls5ks condition met
+    pod/istiod-5fbdbdb45-2dbs5 condition met
+    ```
 
 #### Install `oauth2-proxy`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/oauth2-proxy/overlays/m2m-dex-only/`
-```
-namespace/oauth2-proxy created
-serviceaccount/oauth2-proxy created
-configmap/oauth2-proxy-hk55gm96k4 created
-configmap/oauth2-proxy-parameters-74659b6648 created
-configmap/oauth2-proxy-theme-5t624ft8b8 created
-secret/oauth2-proxy-h675gf55ht created
-service/oauth2-proxy created
-deployment.apps/oauth2-proxy created
-virtualservice.networking.istio.io/oauth2-proxy created
-authorizationpolicy.security.istio.io/istio-ingressgateway-oauth2-proxy created
-authorizationpolicy.security.istio.io/istio-ingressgateway-require-jwt created
-requestauthentication.security.istio.io/dex-jwt created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#oauth2-proxy
-    - 💡 Opting here for the simplest/minimal install of `oauth2-proxy`
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/oauth2-proxy/overlays/m2m-dex-only/`
+
+    ```
+    namespace/oauth2-proxy created
+    serviceaccount/oauth2-proxy created
+    configmap/oauth2-proxy-hk55gm96k4 created
+    configmap/oauth2-proxy-parameters-74659b6648 created
+    configmap/oauth2-proxy-theme-5t624ft8b8 created
+    secret/oauth2-proxy-h675gf55ht created
+    service/oauth2-proxy created
+    deployment.apps/oauth2-proxy created
+    virtualservice.networking.istio.io/oauth2-proxy created
+    authorizationpolicy.security.istio.io/istio-ingressgateway-oauth2-proxy created
+    authorizationpolicy.security.istio.io/istio-ingressgateway-require-jwt created
+    requestauthentication.security.istio.io/dex-jwt created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#oauth2-proxy
+        - 💡 Opting here for the simplest/minimal install of `oauth2-proxy`
 
 #### Install `centraldashboard`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-namespace/base`
-```
-namespace/kubeflow created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-namespace
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-namespace/base`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/networkpolicies/base`
-```
-networkpolicy.networking.k8s.io/cache-server created
-networkpolicy.networking.k8s.io/centraldashboard created
-networkpolicy.networking.k8s.io/default-allow-same-namespace created
-networkpolicy.networking.k8s.io/jupyter-web-app created
-networkpolicy.networking.k8s.io/katib-controller created
-networkpolicy.networking.k8s.io/katib-db-manager created
-networkpolicy.networking.k8s.io/katib-ui created
-networkpolicy.networking.k8s.io/kserve created
-networkpolicy.networking.k8s.io/kserve-models-web-app created
-networkpolicy.networking.k8s.io/metadata-grpc-server created
-networkpolicy.networking.k8s.io/metatada-envoy created
-networkpolicy.networking.k8s.io/minio created
-networkpolicy.networking.k8s.io/ml-pipeline created
-networkpolicy.networking.k8s.io/ml-pipeline-ui created
-networkpolicy.networking.k8s.io/model-registry created
-networkpolicy.networking.k8s.io/model-registry-ui created
-networkpolicy.networking.k8s.io/poddefaults created
-networkpolicy.networking.k8s.io/pvcviewer-webhook created
-networkpolicy.networking.k8s.io/spark-operator-webhook created
-networkpolicy.networking.k8s.io/tensorboards-web-app created
-networkpolicy.networking.k8s.io/training-operator-webhook created
-networkpolicy.networking.k8s.io/volumes-web-app created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#network-policies
+    ```
+    namespace/kubeflow created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-namespace
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-roles/base`
-```
-clusterrole.rbac.authorization.k8s.io/kubeflow-admin created
-clusterrole.rbac.authorization.k8s.io/kubeflow-edit created
-clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-admin created
-clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-edit created
-clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-view created
-clusterrole.rbac.authorization.k8s.io/kubeflow-view created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-roles
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/networkpolicies/base`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/kubeflow-istio-resources/base`
-```
-clusterrole.rbac.authorization.k8s.io/kubeflow-istio-admin created
-clusterrole.rbac.authorization.k8s.io/kubeflow-istio-edit created
-clusterrole.rbac.authorization.k8s.io/kubeflow-istio-view created
-gateway.networking.istio.io/kubeflow-gateway created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-istio-resources
+    ```
+    networkpolicy.networking.k8s.io/cache-server created
+    networkpolicy.networking.k8s.io/centraldashboard created
+    networkpolicy.networking.k8s.io/default-allow-same-namespace created
+    networkpolicy.networking.k8s.io/jupyter-web-app created
+    networkpolicy.networking.k8s.io/katib-controller created
+    networkpolicy.networking.k8s.io/katib-db-manager created
+    networkpolicy.networking.k8s.io/katib-ui created
+    networkpolicy.networking.k8s.io/kserve created
+    networkpolicy.networking.k8s.io/kserve-models-web-app created
+    networkpolicy.networking.k8s.io/metadata-grpc-server created
+    networkpolicy.networking.k8s.io/metatada-envoy created
+    networkpolicy.networking.k8s.io/minio created
+    networkpolicy.networking.k8s.io/ml-pipeline created
+    networkpolicy.networking.k8s.io/ml-pipeline-ui created
+    networkpolicy.networking.k8s.io/model-registry created
+    networkpolicy.networking.k8s.io/model-registry-ui created
+    networkpolicy.networking.k8s.io/poddefaults created
+    networkpolicy.networking.k8s.io/pvcviewer-webhook created
+    networkpolicy.networking.k8s.io/spark-operator-webhook created
+    networkpolicy.networking.k8s.io/tensorboards-web-app created
+    networkpolicy.networking.k8s.io/training-operator-webhook created
+    networkpolicy.networking.k8s.io/volumes-web-app created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#network-policies
 
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-roles/base`
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k applications/centraldashboard/overlays/oauth2-proxy`
-```
-serviceaccount/centraldashboard created
-role.rbac.authorization.k8s.io/centraldashboard created
-clusterrole.rbac.authorization.k8s.io/centraldashboard created
-rolebinding.rbac.authorization.k8s.io/centraldashboard created
-clusterrolebinding.rbac.authorization.k8s.io/centraldashboard created
-configmap/centraldashboard-config created
-configmap/centraldashboard-parameters created
-service/centraldashboard created
-deployment.apps/centraldashboard created
-virtualservice.networking.istio.io/centraldashboard created
-authorizationpolicy.security.istio.io/central-dashboard created
-```
-- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
+    ```
+    clusterrole.rbac.authorization.k8s.io/kubeflow-admin created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-edit created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-admin created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-edit created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-view created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-view created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-roles
+
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/kubeflow-istio-resources/base`
+
+    ```
+    clusterrole.rbac.authorization.k8s.io/kubeflow-istio-admin created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-istio-edit created
+    clusterrole.rbac.authorization.k8s.io/kubeflow-istio-view created
+    gateway.networking.istio.io/kubeflow-gateway created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-istio-resources
+
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k applications/centraldashboard/overlays/oauth2-proxy`
+
+    ```
+    serviceaccount/centraldashboard created
+    role.rbac.authorization.k8s.io/centraldashboard created
+    clusterrole.rbac.authorization.k8s.io/centraldashboard created
+    rolebinding.rbac.authorization.k8s.io/centraldashboard created
+    clusterrolebinding.rbac.authorization.k8s.io/centraldashboard created
+    configmap/centraldashboard-config created
+    configmap/centraldashboard-parameters created
+    service/centraldashboard created
+    deployment.apps/centraldashboard created
+    virtualservice.networking.istio.io/centraldashboard created
+    authorizationpolicy.security.istio.io/central-dashboard created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
 
 #### Validation
 
-`➜ kubeflow-manifests/ git:(master) $ kubectl port-forward svc/centraldashboard -n kubeflow 8080:80`
-```
-Forwarding from 127.0.0.1:8080 -> 8082
-Forwarding from [::1]:8080 -> 8082
-...
-```
-- ℹ️ This command will not exit
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl port-forward svc/centraldashboard -n kubeflow 8080:80`
 
-With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
-- http://localhost:8080
+    ```
+    Forwarding from 127.0.0.1:8080 -> 8082
+    Forwarding from [::1]:8080 -> 8082
+    ...
+    ```
+    - ℹ️ This command will not exit
 
-<img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
-- ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
+2. With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
+    - http://localhost:8080
+
+    <img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
+    - ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 
 
 ***

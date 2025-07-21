@@ -471,7 +471,7 @@ Forwarding from [::1]:8080 -> 8082
 With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
 - http://localhost:8080
 
-<img width="1355" height="918" alt="image" src="https://github.com/user-attachments/assets/3b721abb-41ef-439c-820f-73a479271f73" />
+<img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
 - ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 
 ***

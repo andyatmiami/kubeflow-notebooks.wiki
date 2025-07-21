@@ -4,6 +4,14 @@
 - https://github.com/kubeflow/notebooks/pull/455
 - https://github.com/kubeflow/notebooks/pull/487
 
+To reduce complexity of folks trying to follow this guide - I have created a branch for testing purposes here:
+- https://github.com/andyatmiami/kubeflow-notebooks/tree/experimental/remote-deployment
+    - This branch cherry picks commits from the following PRS:
+        - https://github.com/kubeflow/notebooks/pull/394
+        - https://github.com/kubeflow/notebooks/pull/455
+        - https://github.com/kubeflow/notebooks/pull/487
+    - minor edits overlayed on top to help achieve end-to-end functionality
+
 This guide assumes the developer is working without the benefit of `Tilt` (which may eventually simplify the setup).
 
 ℹ️ This guide is is representative of the steps I took to get up and running.  Important to note that I:

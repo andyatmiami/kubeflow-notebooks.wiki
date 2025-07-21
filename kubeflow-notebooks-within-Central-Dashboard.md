@@ -280,7 +280,7 @@ validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook
 clusterissuer.cert-manager.io/kubeflow-self-signing-issuer created
 ```
 
-To makek sure all manifests have been successfully applied and workloads running - the following 2 commands should then also execute and exit cleanly.
+💡 To make sure all manifests have been successfully applied and workloads running - the following 2 commands should then also execute and exit cleanly.
 
 `➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pod -l 'app in (cert-manager,webhook)' --timeout=180s -n cert-manager`
 ```
@@ -292,6 +292,78 @@ pod/cert-manager-webhook-5987c7ff58-kqzmc condition met
 ```
 endpoints/cert-manager condition met
 endpoints/cert-manager-webhook condition met
+```
+
+#### Install `istio`
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-crds/base`
+```
+customresourcedefinition.apiextensions.k8s.io/authorizationpolicies.security.istio.io created
+customresourcedefinition.apiextensions.k8s.io/destinationrules.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/envoyfilters.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/gateways.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/peerauthentications.security.istio.io created
+customresourcedefinition.apiextensions.k8s.io/proxyconfigs.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/requestauthentications.security.istio.io created
+customresourcedefinition.apiextensions.k8s.io/serviceentries.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/sidecars.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/telemetries.telemetry.istio.io created
+customresourcedefinition.apiextensions.k8s.io/virtualservices.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/wasmplugins.extensions.istio.io created
+customresourcedefinition.apiextensions.k8s.io/workloadentries.networking.istio.io created
+customresourcedefinition.apiextensions.k8s.io/workloadgroups.networking.istio.io created
+```
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-namespace/base`
+```
+namespace/istio-system created
+```
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/istio-install/overlays/oauth2-proxy`
+```
+serviceaccount/istio-ingressgateway-service-account created
+serviceaccount/istio-reader-service-account created
+serviceaccount/istiod created
+serviceaccount/istio-cni created
+role.rbac.authorization.k8s.io/istio-ingressgateway-sds created
+role.rbac.authorization.k8s.io/istiod created
+clusterrole.rbac.authorization.k8s.io/istio-cni created
+clusterrole.rbac.authorization.k8s.io/istio-cni-repair-role created
+clusterrole.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
+clusterrole.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
+clusterrole.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
+rolebinding.rbac.authorization.k8s.io/istio-ingressgateway-sds created
+rolebinding.rbac.authorization.k8s.io/istiod created
+clusterrolebinding.rbac.authorization.k8s.io/istio-cni created
+clusterrolebinding.rbac.authorization.k8s.io/istio-cni-repair-rolebinding created
+clusterrolebinding.rbac.authorization.k8s.io/istio-reader-clusterrole-istio-system created
+clusterrolebinding.rbac.authorization.k8s.io/istiod-clusterrole-istio-system created
+clusterrolebinding.rbac.authorization.k8s.io/istiod-gateway-controller-istio-system created
+configmap/istio created
+configmap/istio-sidecar-injector created
+configmap/values created
+configmap/istio-cni-config created
+service/istio-ingressgateway created
+service/istiod created
+deployment.apps/istio-ingressgateway created
+deployment.apps/istiod created
+Warning: spec.template.metadata.annotations[container.apparmor.security.beta.kubernetes.io/install-cni]: deprecated since v1.30; use the "appArmorProfile" field instead
+daemonset.apps/istio-cni-node created
+horizontalpodautoscaler.autoscaling/istio-ingressgateway created
+horizontalpodautoscaler.autoscaling/istiod created
+gateway.networking.istio.io/istio-ingressgateway created
+authorizationpolicy.security.istio.io/global-deny-all created
+authorizationpolicy.security.istio.io/istio-ingressgateway created
+mutatingwebhookconfiguration.admissionregistration.k8s.io/istio-sidecar-injector created
+validatingwebhookconfiguration.admissionregistration.k8s.io/istio-validator-istio-system created
+```
+
+💡 To make sure all manifests have been successfully applied and workloads running - the following command should then also execute and exit cleanly.
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s`
+```
+pod/istio-ingressgateway-547db5c8dd-ls5ks condition met
+pod/istiod-5fbdbdb45-2dbs5 condition met
 ```
 
 ***

@@ -644,33 +644,21 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
     - 💡 This command will attempt to load the image from your local image registry.
 
-⚠️ ⚠️ ⚠️  BELOW STILL WIP ⚠️ ⚠️ ⚠️
-***
-
-1. `➜ controller/ git:(notebooks-v2) $ kubectl apply -k config/samples/common/`
+1. `➜ controller/ git:(experimental/remote-deployment) $ gmake install`
     
     ```
-    serviceaccount/default-editor created
-    persistentvolumeclaim/workspace-data-pvc created
-    persistentvolumeclaim/workspace-home-pvc created
-    ```
-
-1. `➜ controller/ git:(notebooks-v2) $ gmake install`
-    
-    ```
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
-    Downloading sigs.k8s.io/kustomize/kustomize/v5@v5.5.0
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize build config/crd | kubectl apply -f -
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/kustomize build config/crd | kubectl apply -f -
     customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org created
     customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org created
     ```
 
-1. `➜ controller/ git:(notebooks-v2) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625`
+1. `➜ controller/ git:(experimental/remote-deployment) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio`
 
     ```
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
-    cd config/manager && /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize edit set image controller=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-demo-20250625
-    /Users/astonebe/Development/Code/GitHub/Demo/controller-demo/workspaces/controller/bin/kustomize build config/default | kubectl apply -f -
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/controller-gen rbac:roleName=manager-role crd webhook paths="./..." output:crd:artifacts:config=config/crd/bases
+    cd config/manager && /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/kustomize edit set image controller=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:controller-e2e-istio
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/controller/bin/kustomize build config/default | kubectl apply -f -
     namespace/workspace-controller-system created
     customresourcedefinition.apiextensions.k8s.io/workspacekinds.kubeflow.org configured
     customresourcedefinition.apiextensions.k8s.io/workspaces.kubeflow.org configured
@@ -692,61 +680,129 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     ```
     - 💡 This command does not require access to any remote registry
 
-1. `➜ controller/ git:(notebooks-v2) $ kubectl get all -A`
+1. `➜ controller/ git:(experimental/remote-deployment) $ kubectl get all -n workspace-controller-system`
 
     ```
-    NAMESPACE                     NAME                                                           READY   STATUS    RESTARTS   AGE
-    cert-manager                  pod/cert-manager-7979fbf6b6-57gfp                              1/1     Running   0          16m
-    cert-manager                  pod/cert-manager-cainjector-68b64d44c7-brlh5                   1/1     Running   0          16m
-    cert-manager                  pod/cert-manager-webhook-ff897cd5d-vdhbd                       1/1     Running   0          16m
-    kube-system                   pod/coredns-668d6bf9bc-2cjx4                                   1/1     Running   0          17m
-    kube-system                   pod/coredns-668d6bf9bc-vbq9h                                   1/1     Running   0          17m
-    kube-system                   pod/etcd-kind-control-plane                                    1/1     Running   0          17m
-    kube-system                   pod/kindnet-kllkq                                              1/1     Running   0          17m
-    kube-system                   pod/kube-apiserver-kind-control-plane                          1/1     Running   0          17m
-    kube-system                   pod/kube-controller-manager-kind-control-plane                 1/1     Running   0          17m
-    kube-system                   pod/kube-proxy-rxx4b                                           1/1     Running   0          17m
-    kube-system                   pod/kube-scheduler-kind-control-plane                          1/1     Running   0          17m
-    local-path-storage            pod/local-path-provisioner-7dc846544d-76lls                    1/1     Running   0          17m
-    workspace-controller-system   pod/workspace-controller-controller-manager-7bc497d494-54nhp   1/1     Running   0          101s
+    NAME                                                           READY   STATUS    RESTARTS   AGE
+    pod/workspace-controller-controller-manager-69c7b8889c-kj984   1/1     Running   0          2m28s
     
-    NAMESPACE                     NAME                                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE
-    cert-manager                  service/cert-manager                                              ClusterIP   10.96.124.214   <none>        9402/TCP                 16m
-    cert-manager                  service/cert-manager-cainjector                                   ClusterIP   10.96.8.167     <none>        9402/TCP                 16m
-    cert-manager                  service/cert-manager-webhook                                      ClusterIP   10.96.67.80     <none>        443/TCP,9402/TCP         16m
-    default                       service/kubernetes                                                ClusterIP   10.96.0.1       <none>        443/TCP                  17m
-    kube-system                   service/kube-dns                                                  ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP   17m
-    workspace-controller-system   service/workspace-controller-controller-manager-metrics-service   ClusterIP   10.96.238.53    <none>        8080/TCP                 101s
-    workspace-controller-system   service/workspace-controller-webhook-service                      ClusterIP   10.96.153.109   <none>        443/TCP                  101s
+    NAME                                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+    service/workspace-controller-controller-manager-metrics-service   ClusterIP   10.96.229.128   <none>        8080/TCP   2m28s
+    service/workspace-controller-webhook-service                      ClusterIP   10.96.143.134   <none>        443/TCP    2m28s
     
-    NAMESPACE     NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
-    kube-system   daemonset.apps/kindnet      1         1         1       1            1           kubernetes.io/os=linux   17m
-    kube-system   daemonset.apps/kube-proxy   1         1         1       1            1           kubernetes.io/os=linux   17m
+    NAME                                                      READY   UP-TO-DATE   AVAILABLE   AGE
+    deployment.apps/workspace-controller-controller-manager   1/1     1            1           2m28s
     
-    NAMESPACE                     NAME                                                      READY   UP-TO-DATE   AVAILABLE   AGE
-    cert-manager                  deployment.apps/cert-manager                              1/1     1            1           16m
-    cert-manager                  deployment.apps/cert-manager-cainjector                   1/1     1            1           16m
-    cert-manager                  deployment.apps/cert-manager-webhook                      1/1     1            1           16m
-    kube-system                   deployment.apps/coredns                                   2/2     2            2           17m
-    local-path-storage            deployment.apps/local-path-provisioner                    1/1     1            1           17m
-    workspace-controller-system   deployment.apps/workspace-controller-controller-manager   1/1     1            1           101s
-    
-    NAMESPACE                     NAME                                                                 DESIRED   CURRENT   READY   AGE
-    cert-manager                  replicaset.apps/cert-manager-7979fbf6b6                              1         1         1       16m
-    cert-manager                  replicaset.apps/cert-manager-cainjector-68b64d44c7                   1         1         1       16m
-    cert-manager                  replicaset.apps/cert-manager-webhook-ff897cd5d                       1         1         1       16m
-    kube-system                   replicaset.apps/coredns-668d6bf9bc                                   2         2         2       17m
-    local-path-storage            replicaset.apps/local-path-provisioner-7dc846544d                    1         1         1       17m
-    workspace-controller-system   replicaset.apps/workspace-controller-controller-manager-7bc497d494   1         1         1       101s
+    NAME                                                                 DESIRED   CURRENT   READY   AGE
+    replicaset.apps/workspace-controller-controller-manager-69c7b8889c   1         1         1       2m28s
     ```
 
-💡 If all pods are listed in `Running` state... 🎉 **CONGRATULATIONS** 🎉 The `controller` setup is complete.
+💡 If the deployment is listed as `READY`... 🎉 **CONGRATULATIONS** 🎉 The `controller` setup is complete.
 
+## Backend
 
+1. `➜ kubeflow-notebooks/ git:(experimental/remote-deployment) $ cd workspaces/backend`
+
+1. `➜ backend/ git:(experimental/remote-deployment) $ gmake`
+
+    ```
+    go fmt ./...
+    go vet ./...
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi --outputTypes go,json
+    go build -o bin/backend cmd/main.go
+    ```
+
+1. `➜ backend/ git:(experimental/remote-deployment) $ gmake docker-build IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio`
+
+    ```
+    docker build -f Dockerfile -t quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio ..
+    DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+                Install the buildx component to build images with BuildKit:
+                https://docs.docker.com/go/buildx/
+    
+    Sending build context to Docker daemon   1.46MB
+    [1/2] STEP 1/12: FROM golang:1.22 AS builder
+    [1/2] STEP 2/12: ARG TARGETOS
+    --> Using cache a566902b394ef230db40d831da30831621a099f6df66590cc91968fb51befdca
+    --> a566902b394e
+    [1/2] STEP 3/12: ARG TARGETARCH
+    --> Using cache 5f7c98162655b3b20ebb793798f0087aa5092f7c925e08f10f2d42460054134d
+    --> 5f7c98162655
+    [1/2] STEP 4/12: WORKDIR /workspace
+    --> Using cache 8cb417a24166d6f381ab4b424483e8e2d5cd7350e5b66ad1cb5af9f151833309
+    --> 8cb417a24166
+    [1/2] STEP 5/12: COPY backend/go.mod backend/go.sum ./
+    --> Using cache 88ca052e092819185135413fe3fbaab71c6b039e25ce4361a32e091c417cc8f0
+    --> 88ca052e0928
+    [1/2] STEP 6/12: COPY controller /workspace/controller
+    --> 16314dba0a0a
+    [1/2] STEP 7/12: RUN go mod edit -replace=github.com/kubeflow/notebooks/workspaces/controller=./controller &&     go mod download
+    --> 74204fd56cb9
+    [1/2] STEP 8/12: COPY backend/cmd/ cmd/
+    --> e90fcc7815c5
+    [1/2] STEP 9/12: COPY backend/api/ api/
+    --> c7442086134e
+    [1/2] STEP 10/12: COPY backend/internal/ internal/
+    --> 23a5a8df6aa0
+    [1/2] STEP 11/12: COPY backend/openapi/ openapi/
+    --> 48b4521c0530
+    [1/2] STEP 12/12: RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o backend ./cmd/main.go
+    --> 948965993ab5
+    [2/2] STEP 1/8: FROM gcr.io/distroless/static:nonroot
+    [2/2] STEP 2/8: WORKDIR /
+    --> Using cache 47303f9a006c7000f7546a05b7876da24eea3a88491a94fe111f5e6edd0cb4cc
+    --> 47303f9a006c
+    [2/2] STEP 3/8: COPY --from=builder /workspace/backend ./
+    --> d1e3f82ab061
+    [2/2] STEP 4/8: USER 65532:65532
+    --> 9877ed816ef4
+    [2/2] STEP 5/8: EXPOSE 4000
+    --> 06939b5d6c11
+    [2/2] STEP 6/8: ENV PORT=4000
+    --> 542cc8f00ec5
+    [2/2] STEP 7/8: ENV ENV=development
+    --> 2b53db64bbbc
+    [2/2] STEP 8/8: ENTRYPOINT ["/backend"]
+    [2/2] COMMIT quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
+    --> 99ad0f4cbfb4
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
+    99ad0f4cbfb46c328aaf8cdbc724c4a31633a61370d28fe14649c55e7a8e147e
+    Successfully built 99ad0f4cbfb4
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
+    ```
+
+1. `➜ backend/ git:(experimental/remote-deployment) $ kind load docker-image quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio --name kubeflow`
+
+    ```
+    Image: "quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio" with ID "sha256:99ad0f4cbfb46c328aaf8cdbc724c4a31633a61370d28fe14649c55e7a8e147e" not yet present on node "kubeflow-control-plane", loading...
+    ```
+    - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
+    - 💡 This command will attempt to load the image from your local image registry.
+
+1. `➜ backend/ git:(experimental/remote-deployment) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio`
+
+    ```
+    cd manifests/kustomize/base && /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize edit set image nb-backend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize build manifests/kustomize/base | kubectl apply -f -
+    serviceaccount/nb-backend created
+    clusterrole.rbac.authorization.k8s.io/nb-backend-clusterrole created
+    clusterrolebinding.rbac.authorization.k8s.io/nb-backend-clusterrolebinding created
+    service/nb-backend created
+    deployment.apps/nb-backend created
+    ```
+
+1. `➜ backend/ git:(experimental/remote-deployment) $ kubectl apply -k manifests/kustomize/options/istio/`
+
+    ```
+    destinationrule.networking.istio.io/nb-backend created
+    virtualservice.networking.istio.io/nb-backend created
+    authorizationpolicy.security.istio.io/nb-backend created
+    ```
+
+⚠️ ⚠️ ⚠️  BELOW STILL WIP ⚠️ ⚠️ ⚠️
 ***
-***
 
-# IGNORE EVERYTHING BELOW THIS POINT (WIP)
 
 
 # Building and Running Kubeflow Notebooks 2.0 Components
@@ -756,21 +812,7 @@ The rest of this section will assume you are on the `experimental/remote-deploym
 
 ⚠️ This will result in a process that stays running in your terminal (unless/until it aborts and/or you explicitly kill it).  It is a good idea to have a dedicated terminal session open and "reserved".  In MacOS - I will typically add a custom "Title" to the terminal to stay organized.
 
-1. `➜ ~/ $ cd ${HOME}/Development/Code/GitHub/Demo/backend-demo`
 
-1. `➜ backend-demo/ git:((HEAD detached at asaad/#278)) $ cd workspaces/backend`
-
-1. `➜ backend/ git:((HEAD detached at asaad/#278)) $ gmake`
-
-    ```
-    go fmt ./...
-    go vet ./...
-    mkdir -p /Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin
-    Downloading github.com/swaggo/swag/cmd/swag@v1.16.4
-    /Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag fmt -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi
-    /Users/astonebe/Development/Code/GitHub/Demo/backend-demo/workspaces/backend/bin/swag init --parseDependency -q -g main.go -d cmd,api,internal/auth,internal/config,internal/helper,internal/models/health_check,internal/models/namespaces,internal/models/workspacekinds,internal/models/workspaces,internal/repositories,internal/repositories/health_check,internal/repositories/namespaces,internal/repositories/workspacekinds,internal/repositories/workspaces,internal/server,openapi --output openapi
-    go build -o bin/backend cmd/main.go
-    ```
 
 1. `➜ backend/ git:((HEAD detached at asaad/#278)) $ gmake run`
     ```

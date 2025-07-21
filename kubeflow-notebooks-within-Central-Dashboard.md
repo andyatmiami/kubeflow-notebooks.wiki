@@ -458,6 +458,21 @@ authorizationpolicy.security.istio.io/central-dashboard created
 ```
 - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
 
+#### Validation
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl port-forward svc/centraldashboard -n kubeflow 8080:80`
+```
+Forwarding from 127.0.0.1:8080 -> 8082
+Forwarding from [::1]:8080 -> 8082
+...
+```
+- ℹ️ This command will not exit
+
+With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
+- http://localhost:8080
+
+<img width="1355" height="918" alt="image" src="https://github.com/user-attachments/assets/3b721abb-41ef-439c-820f-73a479271f73" />
+- ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 
 ***
 

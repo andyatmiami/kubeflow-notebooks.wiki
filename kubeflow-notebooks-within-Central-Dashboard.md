@@ -21,7 +21,7 @@ This guide assumes the developer is working without the benefit of `Tilt` (which
 - use `podman`
 
 
-# Setup (RESUME HERE! FOLLOWING SECTIONS NEED REPLACED)
+# Setup
 
 As outlined in [Development.md](https://github.com/kubeflow/notebooks/blob/7879d29eb332bcfb715aa390da50517819b8b69b/workspaces/controller/DEVELOPMENT.md) - the following applications need installed on your workstation.
 
@@ -271,6 +271,11 @@ deployment.apps/cert-manager-webhook created
 mutatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
 validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook created
 ```
+
+
+***
+
+# IGNORE EVERYTHING BELOW THIS POINT (WIP)
 
 ## Prep various code branches
 

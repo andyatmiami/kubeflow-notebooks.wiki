@@ -366,6 +366,99 @@ pod/istio-ingressgateway-547db5c8dd-ls5ks condition met
 pod/istiod-5fbdbdb45-2dbs5 condition met
 ```
 
+#### Install `oauth2-proxy`
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/oauth2-proxy/overlays/m2m-dex-only/`
+```
+namespace/oauth2-proxy created
+serviceaccount/oauth2-proxy created
+configmap/oauth2-proxy-hk55gm96k4 created
+configmap/oauth2-proxy-parameters-74659b6648 created
+configmap/oauth2-proxy-theme-5t624ft8b8 created
+secret/oauth2-proxy-h675gf55ht created
+service/oauth2-proxy created
+deployment.apps/oauth2-proxy created
+virtualservice.networking.istio.io/oauth2-proxy created
+authorizationpolicy.security.istio.io/istio-ingressgateway-oauth2-proxy created
+authorizationpolicy.security.istio.io/istio-ingressgateway-require-jwt created
+requestauthentication.security.istio.io/dex-jwt created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#oauth2-proxy
+    - 💡 Opting here for the simplest/minimal install of `oauth2-proxy`
+
+#### Install `centraldashboard`
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-namespace/base`
+```
+namespace/kubeflow created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-namespace
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/networkpolicies/base`
+```
+networkpolicy.networking.k8s.io/cache-server created
+networkpolicy.networking.k8s.io/centraldashboard created
+networkpolicy.networking.k8s.io/default-allow-same-namespace created
+networkpolicy.networking.k8s.io/jupyter-web-app created
+networkpolicy.networking.k8s.io/katib-controller created
+networkpolicy.networking.k8s.io/katib-db-manager created
+networkpolicy.networking.k8s.io/katib-ui created
+networkpolicy.networking.k8s.io/kserve created
+networkpolicy.networking.k8s.io/kserve-models-web-app created
+networkpolicy.networking.k8s.io/metadata-grpc-server created
+networkpolicy.networking.k8s.io/metatada-envoy created
+networkpolicy.networking.k8s.io/minio created
+networkpolicy.networking.k8s.io/ml-pipeline created
+networkpolicy.networking.k8s.io/ml-pipeline-ui created
+networkpolicy.networking.k8s.io/model-registry created
+networkpolicy.networking.k8s.io/model-registry-ui created
+networkpolicy.networking.k8s.io/poddefaults created
+networkpolicy.networking.k8s.io/pvcviewer-webhook created
+networkpolicy.networking.k8s.io/spark-operator-webhook created
+networkpolicy.networking.k8s.io/tensorboards-web-app created
+networkpolicy.networking.k8s.io/training-operator-webhook created
+networkpolicy.networking.k8s.io/volumes-web-app created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#network-policies
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-roles/base`
+```
+clusterrole.rbac.authorization.k8s.io/kubeflow-admin created
+clusterrole.rbac.authorization.k8s.io/kubeflow-edit created
+clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-admin created
+clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-edit created
+clusterrole.rbac.authorization.k8s.io/kubeflow-kubernetes-view created
+clusterrole.rbac.authorization.k8s.io/kubeflow-view created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-roles
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/istio/kubeflow-istio-resources/base`
+```
+clusterrole.rbac.authorization.k8s.io/kubeflow-istio-admin created
+clusterrole.rbac.authorization.k8s.io/kubeflow-istio-edit created
+clusterrole.rbac.authorization.k8s.io/kubeflow-istio-view created
+gateway.networking.istio.io/kubeflow-gateway created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#kubeflow-istio-resources
+
+
+`➜ kubeflow-manifests/ git:(master) $ kubectl apply -k applications/centraldashboard/overlays/oauth2-proxy`
+```
+serviceaccount/centraldashboard created
+role.rbac.authorization.k8s.io/centraldashboard created
+clusterrole.rbac.authorization.k8s.io/centraldashboard created
+rolebinding.rbac.authorization.k8s.io/centraldashboard created
+clusterrolebinding.rbac.authorization.k8s.io/centraldashboard created
+configmap/centraldashboard-config created
+configmap/centraldashboard-parameters created
+service/centraldashboard created
+deployment.apps/centraldashboard created
+virtualservice.networking.istio.io/centraldashboard created
+authorizationpolicy.security.istio.io/central-dashboard created
+```
+- see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
+
+
 ***
 
 # IGNORE EVERYTHING BELOW THIS POINT (WIP)

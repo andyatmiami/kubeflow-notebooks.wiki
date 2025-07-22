@@ -371,6 +371,23 @@ Manifests for core/common components can be found in https://github.com/kubeflow
     validatingwebhookconfiguration.admissionregistration.k8s.io/istio-validator-istio-system created
     ```
 
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/dex/overlays/oauth2-proxy`
+
+    ```
+    namespace/auth created
+    customresourcedefinition.apiextensions.k8s.io/authcodes.dex.coreos.com created
+    serviceaccount/dex created
+    clusterrole.rbac.authorization.k8s.io/dex created
+    clusterrolebinding.rbac.authorization.k8s.io/dex created
+    configmap/dex created
+    secret/dex-oidc-client created
+    secret/dex-passwords created
+    service/dex created
+    deployment.apps/dex created
+    virtualservice.networking.istio.io/dex created
+    ```
+    - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#dex
+
 💡 To make sure all manifests have been successfully applied and workloads running - the following command should then also execute and exit cleanly.
 
 1. `➜ kubeflow-manifests/ git:(master) $ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s`

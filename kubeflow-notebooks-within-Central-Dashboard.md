@@ -951,7 +951,159 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     * Connection #0 to host localhost left intact
     ```
 
-## Backend
+## Frontend
+
+ℹ️ The `frontend` module is presently a little _unique_ in that it does not have a `Makefile` that performs the standard _build_ + _push_ + _deploy_ lifecycle present in `controller` and `backend`.  While we certainly plan on added that - for now we will use more manual commands to perform the necessary tasks.
+
+1. `➜ kubeflow-notebooks/ git:(experimental/remote-deployment) $ cd workspaces/frontend`
+
+1. `➜ frontend/ git:(experimental/remote-deployment) $ npm ci`
+
+    ```
+    
+    > kubeflow-workspaces-frontend@0.0.1 prepare
+    > cd ../../ && husky workspaces/frontend/.husky
+    
+    
+    added 1825 packages, and audited 1826 packages in 31s
+    
+    309 packages are looking for funding
+      run `npm fund` for details
+    
+    4 vulnerabilities (3 low, 1 critical)
+    
+    To address issues that do not require attention, run:
+      npm audit fix
+    
+    To address all issues (including breaking changes), run:
+      npm audit fix --force
+    
+    Run `npm audit` for details.
+    npm notice
+    npm notice New major version of npm available! 10.9.2 -> 11.4.2
+    npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.4.2
+    npm notice To update run: npm install -g npm@11.4.2
+    npm notice
+    ```
+
+1. `docker build -f Dockerfile -t quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio .`
+
+    ```
+    DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+                Install the buildx component to build images with BuildKit:
+                https://docs.docker.com/go/buildx/
+    
+    Sending build context to Docker daemon  1.644MB
+    [1/2] STEP 1/6: FROM node:20-slim AS builder
+    [1/2] STEP 2/6: WORKDIR /usr/src/app
+    --> Using cache df44afcc1a7badb4ab6af23fa2149454ee5915bd918c316fa24fc4e4a4cd2921
+    --> df44afcc1a7b
+    [1/2] STEP 3/6: COPY package*.json ./
+    --> Using cache cbc7a20366be1ce7fff840052cf6284472ffd41d9734e6da8ad08e8a72232273
+    --> cbc7a20366be
+    [1/2] STEP 4/6: RUN npm cache clean --force   && npm ci
+    --> Using cache a742a2179b788b26f2439fcdadec64ae0128a5f5c5274c043059898c964a5219
+    --> a742a2179b78
+    [1/2] STEP 5/6: COPY . .
+    --> b999bbadb745
+    [1/2] STEP 6/6: RUN npm run build:prod
+    
+    > kubeflow-workspaces-frontend@0.0.1 build:prod
+    > webpack --config ./config/webpack.prod.js
+    
+    Browserslist: browsers data (caniuse-lite) is 9 months old. Please run:
+      npx update-browserslist-db@latest
+      Why you should do it regularly: https://github.com/browserslist/update-db#readme
+    assets by chunk 246 KiB (auxiliary name: main)
+      assets by info 10.8 KiB [immutable]
+        asset 454169a89905b187b95d6f8145c7e223.svg 10.3 KiB [emitted] [immutable] [from: src/images/logo-dark-theme.svg] (auxiliary name: main)
+        + 7 assets
+      assets by path fonts/*.woff2 236 KiB
+        asset fonts/RedHatDisplayVF-Italic.woff2 40.6 KiB [emitted] [from: node_modules/@patternfly/react-core/dist/styles/assets/fonts/RedHatDisplay/RedHatDisplayVF-Italic.woff2] (auxiliary name: main)
+        + 6 assets
+    assets by path images/ 21.7 KiB
+      asset images/logo-dark-theme.svg 10.3 KiB [emitted] [from: src/images/logo-dark-theme.svg] [copied]
+      asset images/logo.svg 10.3 KiB [emitted] [from: src/images/logo.svg] [copied]
+      asset images/favicon.ico 1.12 KiB [emitted] [from: src/images/favicon.ico] [copied]
+    assets by status 2.14 MiB [big]
+      asset main.css 1.18 MiB [emitted] [minimized] [big] (name: main) 1 related asset
+      asset main.bundle.js 984 KiB [emitted] [minimized] [big] (name: main) 2 related assets
+    asset index.html 825 bytes [emitted]
+    Entrypoint main [big] 2.14 MiB (5.42 MiB) = main.css 1.18 MiB main.bundle.js 984 KiB 17 auxiliary assets
+    orphan modules 12.5 MiB (javascript) 294 KiB (css/mini-extract) 503 bytes (asset) 84.3 KiB (runtime) [orphan] 9301 modules
+    runtime modules 2.84 KiB 10 modules
+    cacheable modules 2.37 MiB (javascript) 1.34 MiB (css/mini-extract)
+      modules by layer 2.37 MiB 129 modules
+      css modules 1.34 MiB
+        modules by path ./node_modules/@patternfly/react-styles/css/components/ 955 KiB 56 modules
+        modules by path ./node_modules/@patternfly/react-styles/css/layouts/ 111 KiB
+          css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/react-styles/css/layouts/Flex/flex.css 78.1 KiB [built] [code generated]
+          css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/react-styles/css/layouts/Split/split.css 366 bytes [built] [code generated]
+          css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/react-styles/css/layouts/Bullseye/bullseye.css 219 bytes [built] [code generated]
+          + 3 modules
+        css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/patternfly/patternfly-addons.css 179 KiB [built] [code generated]
+        css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/react-core/dist/styles/base.css 120 KiB [built] [code generated]
+        css ./node_modules/css-loader/dist/cjs.js!./src/app/app.css 38 bytes [built] [code generated]
+        css ./node_modules/css-loader/dist/cjs.js!./node_modules/@patternfly/react-styles/css/utilities/Accessibility/acc...(truncated) 2.91 KiB [built] [code generated]
+    
+    WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+    This can impact web performance.
+    Assets: 
+      main.css (1.18 MiB)
+      main.bundle.js (984 KiB)
+    
+    WARNING in entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+    Entrypoints:
+      main (2.14 MiB)
+          main.css
+          main.bundle.js
+    
+    WARNING in webpack performance recommendations: 
+    You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
+    For more info visit https://webpack.js.org/guides/code-splitting/
+    
+    webpack 5.95.0 compiled with 3 warnings in 22385 ms
+    npm notice
+    npm notice New major version of npm available! 10.8.2 -> 11.4.2
+    npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.4.2
+    npm notice To update run: npm install -g npm@11.4.2
+    npm notice
+    --> 2ec6b408fbdd
+    [2/2] STEP 1/10: FROM nginx:alpine
+    [2/2] STEP 2/10: USER root
+    --> Using cache be6e48181437cd7d6983c78e2fbbb30fab2ecf815e1726987fbbbd71b5a6d1f2
+    --> be6e48181437
+    [2/2] STEP 3/10: RUN apk add --no-cache gettext
+    --> Using cache 00da0e129ec9d31decf2d36fec2422a31214f1f715941b17b40dc92d2020e5e2
+    --> 00da0e129ec9
+    [2/2] STEP 4/10: COPY --from=builder /usr/src/app/dist /usr/share/nginx/html
+    --> 9eeb33aca6d6
+    [2/2] STEP 5/10: COPY nginx.conf /etc/nginx/nginx.conf
+    --> 8c74c4461579
+    [2/2] STEP 6/10: RUN mkdir -p /var/cache/nginx/client_temp              /var/cache/nginx/proxy_temp              /var/cache/nginx/fastcgi_temp              /var/cache/nginx/uwsgi_temp              /var/cache/nginx/scgi_temp              /var/run/nginx              /tmp/nginx &&     chown -R 101:101 /var/cache/nginx                      /var/run/nginx                      /usr/share/nginx/html                      /tmp/nginx                      /etc/nginx
+    --> bda90cd082a0
+    [2/2] STEP 7/10: USER 101:101
+    --> 64b4b7dfc654
+    [2/2] STEP 8/10: EXPOSE 8080
+    --> fc868102e97f
+    [2/2] STEP 9/10: ENV PORT=8080
+    --> 5e4f3c8f110f
+    [2/2] STEP 10/10: CMD ["nginx", "-g", "daemon off;"]
+    [2/2] COMMIT quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio
+    --> 58f917250de5
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio
+    58f917250de5cc94325f48ef96b0bebd6c125ffb661e2ce44d85cb2ebf6b4607
+    Successfully built 58f917250de5
+    Successfully tagged quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio
+    ```
+
+1. `➜ frontend/ git:(experimental/remote-deployment) $ kind load docker-image quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio --name kubeflow`
+
+    ```
+    Image: "quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio" with ID "sha256:58f917250de5cc94325f48ef96b0bebd6c125ffb661e2ce44d85cb2ebf6b4607" not yet present on node "kubeflow-control-plane", loading...
+    ```
+    - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
+    - 💡 This command will attempt to load the image from your local image registry.
 
 ⚠️ ⚠️ ⚠️ STILL WIP - INSTRUCTIONS INCOMPLETE ⚠️ ⚠️ ⚠️
 

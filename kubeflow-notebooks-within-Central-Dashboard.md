@@ -909,6 +909,8 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     authorizationpolicy.security.istio.io/nb-backend created
     ```
 
+#### Validation
+
 ⚠️ ⚠️ ⚠️ STILL WIP - INSTRUCTIONS INCOMPLETE ⚠️ ⚠️ ⚠️
 
 

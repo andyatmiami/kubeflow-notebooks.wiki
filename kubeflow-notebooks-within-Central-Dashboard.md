@@ -428,6 +428,68 @@ Manifests for core/common components can be found in https://github.com/kubeflow
     pod/dex-774f884c4d-kvscw condition met
     ```
 
+---
+
+ℹ️ **FOR EASIER LOCAL TESTING/VERIFICATION** ℹ️ 
+
+We are in a bit of a chicken/egg situation as we want to **verify** our Istio manifests in order to integrate with Kubeflow Central Dashboard - but naively the manner in which `dex` is deployed from `kubeflow/manifests` only supports the `authorization_code` `grant_type` - which means we would already need to be onboarded into Central Dashboard for that to "just work"!
+
+`dex` does support a `grant_type` of `password`.  However, while the `kubeflow/manifest` `overlay` we are using does [define a `staticPasswords` section](https://github.com/kubeflow/manifests/blob/master/common/dex/overlays/oauth2-proxy/config-map.yaml#L20-L24) establishing a user credential - it does not by default support `grant_type` `password` generation.
+- For any production setup - this is a _good thing_ as `password` `grant_type` carries increased security concerns.  
+
+💡 So, specific to this verification needs, the following operations can be performed to enable `grant_type=password` such that a `Bearer` token can be retrieved via the `dex` `/token` API.
+
+1. Modify `cm/dex` to add `passwordConnector: local` to `oauth` config section
+
+    ```
+    $ kubectl get cm dex -n auth -o yaml | \
+      yq eval '(.data["config.yaml"] | from_yaml) as $cfg | 
+               $cfg.oauth2.passwordConnector = "local" | 
+               .data["config.yaml"] = ($cfg | to_yaml)' - | \
+      kubectl apply -f -
+
+    ```
+    
+    ```
+    configmap/dex configured
+    ```
+
+1. `$ kubectl rollout restart deployment dex -n auth`
+
+    ```
+    deployment.apps/dex restarted
+    ```
+
+1. `$ kubectl wait --for=condition=Ready pods --all --timeout=180s -n auth`
+
+    ```
+    pod/dex-69d99dd89b-2m9bz condition met
+    ```
+
+1. Get a `Bearer` token to use later to test `backend` and `frontend` network availability
+
+    ```
+    OIDC_CLIENT_ID=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_ID' | base64 -d) && \
+    OIDC_CLIENT_SECRET=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_SECRET' | base64 -d) && \
+    curl -s -L -X POST 'http://localhost:8080/dex/token' \
+      -u "$OIDC_CLIENT_ID:$OIDC_CLIENT_SECRET" \
+      -H 'Content-Type: application/x-www-form-urlencoded' \
+      --data-urlencode 'grant_type=password' \
+      --data-urlencode 'scope=openid' \
+      --data-urlencode 'username=user@example.com' \
+      --data-urlencode 'password=12341234' \
+      | jq -r '.access_token'
+    ```
+    - 💡 As the `username` and `password` values are [**publicly documented** in Kubeflow documentation](https://github.com/kubeflow/manifests/tree/master?tab=readme-ov-file#dex) - I see no problem hard-coding them here is this "helper command" as well.  Additionally, the `password` value is actually never stored in `dex` in plain text - so we wouldn't be able to look it up dynamically anyway!
+
+    ```
+    eyJhbGciOiJSxxxE4MDEyZmEifQ.eyJpc3MiOiJodHRwxxxzZTBTdyJ9.aA7MDxxxNZeQ
+    ```
+    - ⚠️ I have truncated/obfuscated the returned value in this example as its _technically a secret_.  The value returned is in fact a valid JWT.
+
+- ℹ️ Make sure to store the returned `access_token` for use later on in this document!
+
+
 #### Install `centraldashboard`
 
 1. `➜ kubeflow-manifests/ git:(master) $ kubectl apply -k common/kubeflow-namespace/base`

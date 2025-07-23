@@ -1249,17 +1249,7 @@ workspace-controller-system   deployment.apps/nb-frontend                       
 workspace-controller-system   deployment.apps/workspace-controller-controller-manager   1/1     1            1           46h
 
 NAMESPACE                     NAME                                                                 DESIRED   CURRENT   READY   AGE
-auth                          replicaset.apps/dex-54f97467d8                                       0         0         0       22h
-auth                          replicaset.apps/dex-5598764d96                                       0         0         0       5h37m
-auth                          replicaset.apps/dex-6899fdfc55                                       0         0         0       22h
 auth                          replicaset.apps/dex-69d99dd89b                                       1         1         1       5h21m
-auth                          replicaset.apps/dex-6cf4b56f76                                       0         0         0       21h
-auth                          replicaset.apps/dex-774f884c4d                                       0         0         0       21h
-auth                          replicaset.apps/dex-7b876fc8d                                        0         0         0       5h23m
-auth                          replicaset.apps/dex-7bc46c7745                                       0         0         0       22h
-auth                          replicaset.apps/dex-7d46b9bb86                                       0         0         0       21h
-auth                          replicaset.apps/dex-b9b6b479                                         0         0         0       21h
-auth                          replicaset.apps/dex-f6484c8f6                                        0         0         0       21h
 cert-manager                  replicaset.apps/cert-manager-5f864bbfd                               1         1         1       2d2h
 cert-manager                  replicaset.apps/cert-manager-cainjector-589dc747b5                   1         1         1       2d2h
 cert-manager                  replicaset.apps/cert-manager-webhook-5987c7ff58                      1         1         1       2d2h

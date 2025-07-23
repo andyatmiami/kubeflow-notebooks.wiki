@@ -1105,22 +1105,178 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
     - 💡 This command will attempt to load the image from your local image registry.
 
-⚠️ ⚠️ ⚠️ STILL WIP - INSTRUCTIONS INCOMPLETE ⚠️ ⚠️ ⚠️
+1. Simulate the `make deploy` command
 
+    ```
+    ➜ frontend/ git:(experimental/remote-deployment) $ cd manifests/kustomize/base && ../../../../backend/bin/kustomize edit set image nb-frontend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio && cd ../../../ && kubectl apply -k manifests/kustomize/base
+    ```
+    - ⚠️ This is admittedly a bit hacky - as we are relying on the `bin/kustomize` binary from the `backend` component
+
+    ```
+    service/nb-frontend created
+    deployment.apps/nb-frontend created
+    ```
+
+1. `➜ frontend/ git:(experimental/remote-deployment) $ kubectl apply -k manifests/kustomize/options/istio/`
+
+    ```
+    destinationrule.networking.istio.io/nb-frontend created
+    virtualservice.networking.istio.io/nb-frontend created
+    authorizationpolicy.security.istio.io/nb-frontend created
+    ```
+
+#### frontend Validation
+
+1. Ensure you [still have a `port-forward` to `svc/centraldashboard`](#central-dashboard-validation)
+
+1. Have the [previously generated `Bearer` token](#install-dex) 
+
+1. Try to hit the root URL exposed by the `frontend` through Istio
+
+    ```
+    DEX_BEARER_TOKEN='<dex token previously retrieved>'; curl -v -H "Host: example.com" -H "Authorization: Bearer $DEX_BEARER_TOKEN" http://localhost:8080/workspaces
+    ```
+
+    ```
+    * Host localhost:8080 was resolved.
+    * IPv6: ::1
+    * IPv4: 127.0.0.1
+    *   Trying [::1]:8080...
+    * Connected to localhost (::1) port 8080
+    > GET /workspaces HTTP/1.1
+    > Host: example.com
+    > User-Agent: curl/8.7.1
+    > Accept: */*
+    > Authorization: Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjVkNmQ4NjE0MjYyZjMwNjE5OTM1YTYxNWQwMWZiOTU2ZDE4MDEyZmEifQ.eyJpc3MiOiJodHRwOi8vZGV4LmF1dGguc3ZjLmNsdXN0ZXIubG9jYWw6NTU1Ni9kZXgiLCJzdWIiOiJDZzR4TlRnME1URTROVFkwTVRjNE5CSUZiRzlqWVd3IiwiYXVkIjoia3ViZWZsb3ctb2lkYy1hdXRoc2VydmljZSIsImV4cCI6MTc1MzM3NTMxMCwiaWF0IjoxNzUzMjg4OTEwLCJhdF9oYXNoIjoiWEdpMl9JYXo0eVAwTUJ4dTNacER0QSJ9.HZ2rBjMtWQZAo_0f5Z3z6E9YATpb5RlgKfPFkFc7dRTNZ_K4UM-iUqPz-GZz5NeQLNQrZ_j-GNecUxNfdvKHLn0bj-R3oGMza0lGd6HcyIP8txWfgROg4e4j8HrM7pnUfQmIR9n23s9cieMUv8iZT4NKXfOFUC-A0gHCGWB7nMfKEkU3ynTKWdwQU444-Kgs_6_etKeqKo5w__zrewBmHqgYt6LNstB5UneufpvQHIHf2Ub2AIZmoSXdRBqD5GkB_xLQknuQsCnmdXWE9upeCjp9F1jRS86yvs6dOIeiPKfEPWs_DUb8ruSuZDVyy4bYhLtuxbWQRHlPPC7_0ZTL6g
+    > 
+    * Request completely sent off
+    < HTTP/1.1 200 OK
+    < server: istio-envoy
+    < date: Wed, 23 Jul 2025 18:39:44 GMT
+    < content-type: text/html
+    < content-length: 825
+    < last-modified: Wed, 23 Jul 2025 18:18:33 GMT
+    < etag: "68812779-339"
+    < x-frame-options: SAMEORIGIN
+    < x-xss-protection: 1; mode=block
+    < x-content-type-options: nosniff
+    < referrer-policy: no-referrer-when-downgrade
+    < content-security-policy: default-src 'self' http: https: data: blob: 'unsafe-inline'
+    < accept-ranges: bytes
+    < x-envoy-upstream-service-time: 1
+    < 
+    * Connection #0 to host localhost left intact
+    <!doctype html><html lang="en-US"><head><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap" rel="stylesheet"><meta charset="utf-8"><title>Kubeflow Workspaces</title><meta content="Kubeflow Workspaces" id="appName" name="application-name"><meta content="width=device-width,initial-scale=1" name="viewport"><link href="/images/favicon.ico" rel="icon" type="image/x-icon"><base href="/"><script defer="defer" src="/main.bundle.js"></script><link href="/main.css" rel="stylesheet"></head><body><noscript>Enabling JavaScript is required to run this app.</noscript><div id="root"></div></body></html>
+    ```
+    - ℹ️ If you _squint really hard_ that the HTML returned, you will notice `<title>Kubeflow Workspaces</title>` - which confirms with certainty this is getting served up by the `frontend`
 
 # Next Steps
 
-At this point - your system has the following components all running on your machine.
+At this point - your system has the following components all running within your `kind` cluster.
 - `controller`
     - _within `kind` cluster_
 - `backend`
     - _within `kind` cluster_
     - exposes `VirtualService` for routing
+    - expects a `Bearer` token that can be authenticated by `dex`
 - `frontend`
     - _within `kind` cluster_
     - exposes `VirtualService` for routing
+    - expects a `Bearer` token that can be authenticated by `dex`
 
-⚠️ It is important to note that we have **NOT** created any actual Kubeflow Notebooks 2.0 custom resources.  I will leave that as an _exercise for the reader_ 😈 
-- [Common](https://github.com/kubeflow/notebooks/tree/notebooks-v2/workspaces/controller/config/samples/common)
-- [Sample WorkspaceKind](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml)
-- [Sample Workspace](https://github.com/kubeflow/notebooks/blob/notebooks-v2/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml)
+A more complete view of the cluster looks like this:
+
+`$ kubectl get all -A`
+```
+NAMESPACE                     NAME                                                           READY   STATUS    RESTARTS      AGE
+auth                          pod/dex-69d99dd89b-2m9bz                                       1/1     Running   0             5h21m
+cert-manager                  pod/cert-manager-5f864bbfd-b8rfx                               1/1     Running   12 (8h ago)   2d2h
+cert-manager                  pod/cert-manager-cainjector-589dc747b5-mfd4d                   1/1     Running   0             2d2h
+cert-manager                  pod/cert-manager-webhook-5987c7ff58-kqzmc                      1/1     Running   0             2d2h
+istio-system                  pod/istio-ingressgateway-547db5c8dd-ls5ks                      1/1     Running   0             2d1h
+istio-system                  pod/istiod-5fbdbdb45-2dbs5                                     1/1     Running   0             2d1h
+kube-system                   pod/coredns-668d6bf9bc-4xtvv                                   1/1     Running   0             2d2h
+kube-system                   pod/coredns-668d6bf9bc-hzj8x                                   1/1     Running   0             2d2h
+kube-system                   pod/etcd-kubeflow-control-plane                                1/1     Running   0             2d2h
+kube-system                   pod/istio-cni-node-s77x2                                       1/1     Running   0             2d1h
+kube-system                   pod/kindnet-bv4sh                                              1/1     Running   0             2d2h
+kube-system                   pod/kube-apiserver-kubeflow-control-plane                      1/1     Running   0             2d2h
+kube-system                   pod/kube-controller-manager-kubeflow-control-plane             1/1     Running   0             2d2h
+kube-system                   pod/kube-proxy-7jvst                                           1/1     Running   0             2d2h
+kube-system                   pod/kube-scheduler-kubeflow-control-plane                      1/1     Running   0             2d2h
+kubeflow                      pod/centraldashboard-fbc56f468-lc9kk                           2/2     Running   0             2d1h
+local-path-storage            pod/local-path-provisioner-58cc7856b6-5rt6w                    1/1     Running   0             2d2h
+oauth2-proxy                  pod/oauth2-proxy-649b9846d8-rfjn2                              1/1     Running   0             2d1h
+oauth2-proxy                  pod/oauth2-proxy-649b9846d8-s4rr6                              1/1     Running   0             2d1h
+workspace-controller-system   pod/nb-backend-5c78bb969b-9c8b4                                1/1     Running   0             46h
+workspace-controller-system   pod/nb-frontend-9dc6d4575-lsjdd                                1/1     Running   0             14m
+workspace-controller-system   pod/workspace-controller-controller-manager-69c7b8889c-kj984   1/1     Running   0             46h
+
+NAMESPACE                     NAME                                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                                 AGE
+auth                          service/dex                                                       ClusterIP   10.96.15.42     <none>        5556/TCP                                23h
+cert-manager                  service/cert-manager                                              ClusterIP   10.96.236.191   <none>        9402/TCP                                2d2h
+cert-manager                  service/cert-manager-cainjector                                   ClusterIP   10.96.56.77     <none>        9402/TCP                                2d2h
+cert-manager                  service/cert-manager-webhook                                      ClusterIP   10.96.239.39    <none>        443/TCP,9402/TCP                        2d2h
+default                       service/kubernetes                                                ClusterIP   10.96.0.1       <none>        443/TCP                                 2d2h
+istio-system                  service/istio-ingressgateway                                      ClusterIP   10.96.85.191    <none>        15021/TCP,80/TCP,443/TCP                2d1h
+istio-system                  service/istiod                                                    ClusterIP   10.96.222.150   <none>        15010/TCP,15012/TCP,443/TCP,15014/TCP   2d1h
+kube-system                   service/kube-dns                                                  ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP                  2d2h
+kubeflow                      service/centraldashboard                                          ClusterIP   10.96.113.115   <none>        80/TCP                                  2d1h
+oauth2-proxy                  service/oauth2-proxy                                              ClusterIP   10.96.117.252   <none>        80/TCP                                  2d1h
+workspace-controller-system   service/nb-backend                                                ClusterIP   10.96.227.54    <none>        4000/TCP                                46h
+workspace-controller-system   service/nb-frontend                                               ClusterIP   10.96.176.100   <none>        8080/TCP                                14m
+workspace-controller-system   service/workspace-controller-controller-manager-metrics-service   ClusterIP   10.96.229.128   <none>        8080/TCP                                46h
+workspace-controller-system   service/workspace-controller-webhook-service                      ClusterIP   10.96.143.134   <none>        443/TCP                                 46h
+
+NAMESPACE     NAME                            DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/istio-cni-node   1         1         1       1            1           kubernetes.io/os=linux   2d1h
+kube-system   daemonset.apps/kindnet          1         1         1       1            1           kubernetes.io/os=linux   2d2h
+kube-system   daemonset.apps/kube-proxy       1         1         1       1            1           kubernetes.io/os=linux   2d2h
+
+NAMESPACE                     NAME                                                      READY   UP-TO-DATE   AVAILABLE   AGE
+auth                          deployment.apps/dex                                       1/1     1            1           23h
+cert-manager                  deployment.apps/cert-manager                              1/1     1            1           2d2h
+cert-manager                  deployment.apps/cert-manager-cainjector                   1/1     1            1           2d2h
+cert-manager                  deployment.apps/cert-manager-webhook                      1/1     1            1           2d2h
+istio-system                  deployment.apps/istio-ingressgateway                      1/1     1            1           2d1h
+istio-system                  deployment.apps/istiod                                    1/1     1            1           2d1h
+kube-system                   deployment.apps/coredns                                   2/2     2            2           2d2h
+kubeflow                      deployment.apps/centraldashboard                          1/1     1            1           2d1h
+local-path-storage            deployment.apps/local-path-provisioner                    1/1     1            1           2d2h
+oauth2-proxy                  deployment.apps/oauth2-proxy                              2/2     2            2           2d1h
+workspace-controller-system   deployment.apps/nb-backend                                1/1     1            1           46h
+workspace-controller-system   deployment.apps/nb-frontend                               1/1     1            1           14m
+workspace-controller-system   deployment.apps/workspace-controller-controller-manager   1/1     1            1           46h
+
+NAMESPACE                     NAME                                                                 DESIRED   CURRENT   READY   AGE
+auth                          replicaset.apps/dex-54f97467d8                                       0         0         0       22h
+auth                          replicaset.apps/dex-5598764d96                                       0         0         0       5h37m
+auth                          replicaset.apps/dex-6899fdfc55                                       0         0         0       22h
+auth                          replicaset.apps/dex-69d99dd89b                                       1         1         1       5h21m
+auth                          replicaset.apps/dex-6cf4b56f76                                       0         0         0       21h
+auth                          replicaset.apps/dex-774f884c4d                                       0         0         0       21h
+auth                          replicaset.apps/dex-7b876fc8d                                        0         0         0       5h23m
+auth                          replicaset.apps/dex-7bc46c7745                                       0         0         0       22h
+auth                          replicaset.apps/dex-7d46b9bb86                                       0         0         0       21h
+auth                          replicaset.apps/dex-b9b6b479                                         0         0         0       21h
+auth                          replicaset.apps/dex-f6484c8f6                                        0         0         0       21h
+cert-manager                  replicaset.apps/cert-manager-5f864bbfd                               1         1         1       2d2h
+cert-manager                  replicaset.apps/cert-manager-cainjector-589dc747b5                   1         1         1       2d2h
+cert-manager                  replicaset.apps/cert-manager-webhook-5987c7ff58                      1         1         1       2d2h
+istio-system                  replicaset.apps/istio-ingressgateway-547db5c8dd                      1         1         1       2d1h
+istio-system                  replicaset.apps/istiod-5fbdbdb45                                     1         1         1       2d1h
+kube-system                   replicaset.apps/coredns-668d6bf9bc                                   2         2         2       2d2h
+kubeflow                      replicaset.apps/centraldashboard-fbc56f468                           1         1         1       2d1h
+local-path-storage            replicaset.apps/local-path-provisioner-58cc7856b6                    1         1         1       2d2h
+oauth2-proxy                  replicaset.apps/oauth2-proxy-649b9846d8                              2         2         2       2d1h
+workspace-controller-system   replicaset.apps/nb-backend-5c78bb969b                                1         1         1       46h
+workspace-controller-system   replicaset.apps/nb-frontend-9dc6d4575                                1         1         1       14m
+workspace-controller-system   replicaset.apps/workspace-controller-controller-manager-69c7b8889c   1         1         1       46h
+
+NAMESPACE      NAME                                                       REFERENCE                         TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+istio-system   horizontalpodautoscaler.autoscaling/istio-ingressgateway   Deployment/istio-ingressgateway   cpu: <unknown>/80%   1         5         1          2d1h
+istio-system   horizontalpodautoscaler.autoscaling/istiod                 Deployment/istiod                 cpu: <unknown>/80%   1         5         1          2d1h
+```
+
+⚠️ It is important to note that we have **NOT** actually onboarded into the Kubeflow Central Dashboard UI.  I will leave that as an _exercise for others_ 😈 
+- https://www.kubeflow.org/docs/components/central-dash/customize/

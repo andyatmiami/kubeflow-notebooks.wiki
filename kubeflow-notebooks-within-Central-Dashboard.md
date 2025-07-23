@@ -566,7 +566,7 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     ```
     - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
 
-#### Validation
+#### Central Dashboard Validation
 
 1. `➜ kubeflow-manifests/ git:(master) $ kubectl port-forward svc/centraldashboard -n kubeflow 8080:80`
 
@@ -909,7 +909,49 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     authorizationpolicy.security.istio.io/nb-backend created
     ```
 
-#### Validation
+#### backend Validation
+
+1. Ensure you [still have a `port-forward` to `svc/centraldashboard`](#central-dashboard-validation)
+
+1. Have the [previously generated `Bearer` token](#install-dex) 
+
+1. Try to hit the `/healthcheck` API exposed by the `backend` through Istio
+
+    ```
+    DEX_BEARER_TOKEN='<dex token previously retrieved>'; curl -v -H "Host: example.com" -H "Authorization: Bearer $DEX_BEARER_TOKEN" http://localhost:8080/workspaces/api/v1/healthcheck
+    ```
+
+    ```
+    * Host localhost:8080 was resolved.
+    * IPv6: ::1
+    * IPv4: 127.0.0.1
+    *   Trying [::1]:8080...
+    * Connected to localhost (::1) port 8080
+    > GET /workspaces/api/v1/healthcheck HTTP/1.1
+    > Host: example.com
+    > User-Agent: curl/8.7.1
+    > Accept: */*
+    > Authorization: Bearer <redacted> 
+    > 
+    * Request completely sent off
+    < HTTP/1.1 200 OK
+    < access-control-allow-origin: *
+    < content-type: application/json
+    < date: Wed, 23 Jul 2025 16:44:51 GMT
+    < content-length: 67
+    < x-envoy-upstream-service-time: 0
+    < server: istio-envoy
+    < 
+    {
+    	"status": "Healthy",
+    	"systemInfo": {
+    		"version": "1.0.0"
+    	}
+    }
+    * Connection #0 to host localhost left intact
+    ```
+
+## Backend
 
 ⚠️ ⚠️ ⚠️ STILL WIP - INSTRUCTIONS INCOMPLETE ⚠️ ⚠️ ⚠️
 

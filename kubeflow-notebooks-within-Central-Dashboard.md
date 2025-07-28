@@ -1113,18 +1113,13 @@ The rest of this section will assume you are on the `experimental/remote-deploym
 1. Simulate the `make deploy` command
 
     ```
-    ➜ frontend/ git:(experimental/remote-deployment) $ cd manifests/kustomize/base && ../../../../backend/bin/kustomize edit set image nb-frontend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio && cd ../../../ && kubectl apply -k manifests/kustomize/base
+    ➜ frontend/ git:(experimental/remote-deployment) $ cd manifests/kustomize/options/istio && ../../../../../backend/bin/kustomize edit set image nb-frontend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:frontend-e2e-istio && cd ../../../../ && kubectl apply -k manifests/kustomize/options/istio
     ```
     - ⚠️ This is admittedly a bit hacky - as we are relying on the `bin/kustomize` binary from the `backend` component
 
     ```
     service/nb-frontend created
     deployment.apps/nb-frontend created
-    ```
-
-1. `➜ frontend/ git:(experimental/remote-deployment) $ kubectl apply -k manifests/kustomize/options/istio/`
-
-    ```
     destinationrule.networking.istio.io/nb-frontend created
     virtualservice.networking.istio.io/nb-frontend created
     authorizationpolicy.security.istio.io/nb-frontend created
@@ -1132,9 +1127,9 @@ The rest of this section will assume you are on the `experimental/remote-deploym
 
 #### frontend Validation
 
-1. Ensure you [still have a `port-forward` to `svc/centraldashboard`](#central-dashboard-validation)
+1. Ensure you [still have a `port-forward` to `svc/istio-ingressgateway`](#central-dashboard-validation)
 
-1. Have the [previously generated `Bearer` token](#install-dex) 
+1. Have the [previously generated `Bearer` token](#central-dashboard-validation) 
 
 1. Try to hit the root URL exposed by the `frontend` through Istio
 

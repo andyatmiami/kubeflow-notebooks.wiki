@@ -895,31 +895,30 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     - ℹ️ Note we are using the `kind` cluster name of `kubeflow` as that is what we configured in prior setup
     - 💡 This command will attempt to load the image from your local image registry.
 
-1. `➜ backend/ git:(experimental/remote-deployment) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio`
+1. `➜ backend/ git:(experimental/remote-deployment) $ gmake deploy IMG=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio OVERLAY_TARGET=istio`
 
     ```
-    cd manifests/kustomize/base && /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize edit set image nb-backend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
-    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize build manifests/kustomize/base | kubectl apply -f -
+    cd manifests/kustomize/options/istio && /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize edit 
+    set image nb-backend=quay.io/rh-ee-astonebe/kubeflow-notebooks-v2:backend-e2e-istio
+    /Users/astonebe/Development/Code/GitHub/kubeflow-notebooks/workspaces/backend/bin/kustomize build manifests/kustomize/options/istio | kubectl apply -f -
     serviceaccount/nb-backend created
     clusterrole.rbac.authorization.k8s.io/nb-backend-clusterrole created
     clusterrolebinding.rbac.authorization.k8s.io/nb-backend-clusterrolebinding created
     service/nb-backend created
     deployment.apps/nb-backend created
-    ```
-
-1. `➜ backend/ git:(experimental/remote-deployment) $ kubectl apply -k manifests/kustomize/options/istio/`
-
-    ```
     destinationrule.networking.istio.io/nb-backend created
     virtualservice.networking.istio.io/nb-backend created
     authorizationpolicy.security.istio.io/nb-backend created
     ```
+    - ⚠️ This could be a "controversial" change I implemented - basically enforcing deployment to **always** work off an overlay
+        - However, in an effort to re-use `labels` transformation - we want to keep `base/` resources "clean" - which means the `deployment.yaml` manifest in `base/` is invalid b/c the `matchSelectors` has not been properly transformed.
+        - There is an `options/vanilla` `overlay` (which the `Makefile` uses as a default value for `OVERLAY_TARGET`)
 
 #### backend Validation
 
-1. Ensure you [still have a `port-forward` to `svc/centraldashboard`](#central-dashboard-validation)
+1. Ensure you [still have a `port-forward` to `svc/istio-ingressgateway`](#central-dashboard-validation)
 
-1. Have the [previously generated `Bearer` token](#install-dex) 
+1. Have the [previously generated `Bearer` token](#central-dashboard-validation) 
 
 1. Try to hit the `/healthcheck` API exposed by the `backend` through Istio
 

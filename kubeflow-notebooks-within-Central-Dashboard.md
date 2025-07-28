@@ -466,29 +466,6 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     pod/dex-69d99dd89b-2m9bz condition met
     ```
 
-1. Get a `Bearer` token to use later to test `backend` and `frontend` network availability
-
-    ```
-    OIDC_CLIENT_ID=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_ID' | base64 -d) && \
-    OIDC_CLIENT_SECRET=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_SECRET' | base64 -d) && \
-    curl -s -L -X POST 'http://localhost:8080/dex/token' \
-      -u "$OIDC_CLIENT_ID:$OIDC_CLIENT_SECRET" \
-      -H 'Content-Type: application/x-www-form-urlencoded' \
-      --data-urlencode 'grant_type=password' \
-      --data-urlencode 'scope=openid' \
-      --data-urlencode 'username=user@example.com' \
-      --data-urlencode 'password=12341234' \
-      | jq -r '.access_token'
-    ```
-    - 💡 As the `username` and `password` values are [**publicly documented** in Kubeflow documentation](https://github.com/kubeflow/manifests/tree/master?tab=readme-ov-file#dex) - I see no problem hard-coding them here is this "helper command" as well.  Additionally, the `password` value is actually never stored in `dex` in plain text - so we wouldn't be able to look it up dynamically anyway!
-
-    ```
-    eyJhbGciOiJSxxxE4MDEyZmEifQ.eyJpc3MiOiJodHRwxxxzZTBTdyJ9.aA7MDxxxNZeQ
-    ```
-    - ⚠️ I have truncated/obfuscated the returned value in this example as its _technically a secret_.  The value returned is in fact a valid JWT.
-
-- ℹ️ Make sure to store the returned `access_token` for use later on in this document!
-
 
 #### Install `centraldashboard`
 
@@ -568,18 +545,47 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
 
 #### Central Dashboard Validation
 
-1. `➜ kubeflow-manifests/ git:(master) $ kubectl port-forward svc/centraldashboard -n kubeflow 8080:80`
+1. `➜ kubeflow-manifests/ git:(master) $ kubectl -n istio-system port-forward svc/istio-ingressgateway 8080:80`
 
     ```
-    Forwarding from 127.0.0.1:8080 -> 8082
-    Forwarding from [::1]:8080 -> 8082
+    Forwarding from 127.0.0.1:8080 -> 8080
+    Forwarding from [::1]:8080 -> 8080
     ...
     ```
     - ℹ️ This command will not exit
 
-2. With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
-    - http://localhost:8080
+1. Get a `Bearer` token to use later to test `backend` and `frontend` network availability
 
+    ```
+    OIDC_CLIENT_ID=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_ID' | base64 -d) && \
+    OIDC_CLIENT_SECRET=$(kubectl get secret dex-oidc-client -n auth -o json | jq -r '.data.OIDC_CLIENT_SECRET' | base64 -d) && \
+    curl -s -L -X POST 'http://localhost:8080/dex/token' \
+      -u "$OIDC_CLIENT_ID:$OIDC_CLIENT_SECRET" \
+      -H 'Content-Type: application/x-www-form-urlencoded' \
+      --data-urlencode 'grant_type=password' \
+      --data-urlencode 'scope=openid' \
+      --data-urlencode 'username=user@example.com' \
+      --data-urlencode 'password=12341234' \
+      | jq -r '.access_token'
+    ```
+    - 💡 As the `username` and `password` values are [**publicly documented** in Kubeflow documentation](https://github.com/kubeflow/manifests/tree/master?tab=readme-ov-file#dex) - I see no problem hard-coding them here is this "helper command" as well.  Additionally, the `password` value is actually never stored in `dex` in plain text - so we wouldn't be able to look it up dynamically anyway!
+
+    ```
+    eyJhbGciOiJSxxxE4MDEyZmEifQ.eyJpc3MiOiJodHRwxxxzZTBTdyJ9.aA7MDxxxNZeQ
+    ```
+    - ⚠️ I have truncated/obfuscated the returned value in this example as its _technically a secret_.  The value returned is in fact a valid JWT.
+
+- ℹ️ Make sure to store the returned `access_token` for use later on in this document!
+
+1. With the `port-forward` active - you should be able to access the Central Dashboard from your web browser:
+    - http://localhost:8080
+        - ℹ️ You should first land on a Login page if you haven't previously authenticated
+        <img width="410" height="399" alt="image" src="https://github.com/user-attachments/assets/14104bd4-28b0-4f9c-ac9c-c983a1a81214" />
+            
+        - `user@example.com` with password of `12341234` should let you log in
+
+
+1. Upon successful authentication - you should be redirected to the main landing page for Central Dashboard.
     <img width="1322" height="655" alt="image" src="https://github.com/user-attachments/assets/d414772c-2949-4730-a58b-549060ccc3a9" />
     - ⚠️ As of July 21st, 2025 - this screencap accurately reflects the state of Central Dashboard following instructions above.  Subsequent edits will likely be required in the near term for a better/functional deployment!
 

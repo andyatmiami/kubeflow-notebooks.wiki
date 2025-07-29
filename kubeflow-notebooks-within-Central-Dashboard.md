@@ -1117,6 +1117,7 @@ The rest of this section will assume you are on the `experimental/remote-deploym
     ```
     - ⚠️ This is admittedly a bit hacky - as we are relying on the `bin/kustomize` binary from the `backend` component
 
+
     ```
     service/nb-frontend created
     deployment.apps/nb-frontend created

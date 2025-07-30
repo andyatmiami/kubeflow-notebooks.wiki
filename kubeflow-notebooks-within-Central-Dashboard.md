@@ -7,7 +7,6 @@
 To reduce complexity of folks trying to follow this guide - I have created a branch for testing purposes here:
 - https://github.com/andyatmiami/kubeflow-notebooks/tree/experimental/remote-deployment
     - This branch cherry picks commits from the following PRS:
-        - https://github.com/kubeflow/notebooks/pull/394
         - https://github.com/kubeflow/notebooks/pull/455
         - https://github.com/kubeflow/notebooks/pull/487
     - minor edits overlayed on top to help achieve end-to-end functionality
@@ -542,6 +541,48 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     authorizationpolicy.security.istio.io/central-dashboard created
     ```
     - see: https://github.com/kubeflow/manifests?tab=readme-ov-file#central-dashboard
+
+---
+
+ℹ️ **MENU LINKS CUSTOMIZATION** ℹ️ 
+
+1. Add `Notebooks v2` _section_ with 2 menu items for `Workspaces` and `Workspace Kinds`
+
+    ```
+    $ kubectl get configmap centraldashboard-config -n kubeflow -o json | \
+    jq '.data.links |= (
+      fromjson |
+      .menuLinks += [{
+        "icon": "book",
+        "items": [
+          {
+            "link": "/workspaces/workspaces",
+            "text": "Workspaces",
+            "type": "item"
+          },
+          {
+            "link": "/workspaces/workspacekinds",
+            "text": "Workspace Kinds",
+            "type": "item"
+          }
+        ],
+        "text": "Notebooks v2",
+        "type": "section"
+      }] |
+      tojson
+    )' | \
+    kubectl apply -f -
+    ```
+
+    ```
+    configmap/centraldashboard-config configured
+    ```
+
+1. `$ kubectl rollout restart -n kubeflow deployment.app/centraldashboard`
+
+    ```
+    deployment.apps/centraldashboard restarted
+    ```
 
 #### Central Dashboard Validation
 

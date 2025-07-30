@@ -464,7 +464,7 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     ```
     pod/dex-69d99dd89b-2m9bz condition met
     ```
-
+---
 
 #### Install `centraldashboard`
 
@@ -583,6 +583,7 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     ```
     deployment.apps/centraldashboard restarted
     ```
+---
 
 #### Central Dashboard Validation
 

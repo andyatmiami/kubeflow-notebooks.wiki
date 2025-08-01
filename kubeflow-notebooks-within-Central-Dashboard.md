@@ -583,9 +583,60 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     ```
     deployment.apps/centraldashboard restarted
     ```
----
 
-#### Central Dashboard Validation
+
+#### Install `profile-controller` + `kfam`
+
+1. `kubectl apply -k applications/profiles/upstream/overlays/kubeflow`
+
+    ```
+    # Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'patchesStrategicMerge' is deprecated. Please use 'patches' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'vars' is deprecated. Please use 'replacements' instead. [EXPERIMENTAL] Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'patchesStrategicMerge' is deprecated. Please use 'patches' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'bases' is deprecated. Please use 'resources' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'commonLabels' is deprecated. Please use 'labels' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    # Warning: 'patchesStrategicMerge' is deprecated. Please use 'patches' instead. Run 'kustomize edit fix' to update your Kustomization automatically.
+    customresourcedefinition.apiextensions.k8s.io/profiles.kubeflow.org created
+    serviceaccount/profiles-controller-service-account created
+    role.rbac.authorization.k8s.io/profiles-leader-election-role created
+    rolebinding.rbac.authorization.k8s.io/profiles-leader-election-rolebinding created
+    clusterrolebinding.rbac.authorization.k8s.io/profiles-cluster-rolebinding created
+    configmap/namespace-labels-data-4df5t8mdgf created
+    configmap/profiles-config-5h9m86f79f created
+    service/profiles-kfam created
+    deployment.apps/profiles-deployment created
+    virtualservice.networking.istio.io/profiles-kfam created
+    authorizationpolicy.security.istio.io/profiles-kfam created
+    ```
+
+1. Set up a `Profile`
+    ```
+    kubectl apply -f - <<EOF
+    apiVersion: kubeflow.org/v1
+    kind: Profile
+    metadata:
+      name: kubeflow-default-profile
+    spec:
+      owner:
+        kind: User
+        name: admin@example.com
+      plugins: []
+      resourceQuotaSpec: {}
+    EOF
+    ```
+
+    ```
+    profile.kubeflow.org/kubeflow-default-profile created
+    ```
+
+1. `$ kubectl wait --for=condition=Ready pods -l kustomize.component=profiles --timeout=180s -n kubeflow`
+
+    ```
+    pod/profiles-deployment-78c84f7df9-lc68b condition met
+    ```
+
+#### Final Verification
 
 1. `➜ kubeflow-manifests/ git:(master) $ kubectl -n istio-system port-forward svc/istio-ingressgateway 8080:80`
 

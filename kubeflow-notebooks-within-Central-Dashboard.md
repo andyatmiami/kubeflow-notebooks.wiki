@@ -620,7 +620,7 @@ We are in a bit of a chicken/egg situation as we want to **verify** our Istio ma
     spec:
       owner:
         kind: User
-        name: admin@example.com
+        name: user@example.com
       plugins: []
       resourceQuotaSpec: {}
     EOF

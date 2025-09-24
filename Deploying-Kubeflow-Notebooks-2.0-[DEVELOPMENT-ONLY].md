@@ -261,6 +261,61 @@ echo "${NBV2_LATEST_COMMIT}"
 
 Additionally, it can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
 
+## Identify container images to reference
+
+Now that we have identified a prospective commit hash - the next step is confirming there is in fact a package published for that commit hash for each of the Kubeflow Notebooks 2.0 components.
+
+### `controller` container image
+
+Here is a command that will set an environment variable named `CONTROLLER_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `controller`.
+```
+CONTROLLER_IMAGE_REF=$($(
+  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" | jq -r .token) &&
+  curl -s -H "Authorization: Bearer $TOKEN" \
+       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-controller/tags/list" \
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-controller:\($TAG)" else "" end'
+)
+```
+
+The `CONTROLLER_IMAGE_REF` value should be inspected to confirm its not empty
+```
+echo "${CONTROLLER_IMAGE_REF}"
+```
+
+### `backend` container image
+
+Here is a command that will set an environment variable named `BACKEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `backend`.
+```
+BACKEND_IMAGE_REF=$($(
+  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" | jq -r .token) &&
+  curl -s -H "Authorization: Bearer $TOKEN" \
+       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end'
+)
+```
+
+The `BACKEND_IMAGE_REF` value should be inspected to confirm its not empty
+```
+echo "${BACKEND_IMAGE_REF}"
+```
+
+### `frontend` container image
+
+Here is a command that will set an environment variable named `FRONTEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `frontend`.
+```
+FRONTEND_IMAGE_REF=$($(
+  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" | jq -r .token) &&
+  curl -s -H "Authorization: Bearer $TOKEN" \
+       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end'
+)
+```
+
+The `FRONTEND_IMAGE_REF` value should be inspected to confirm its not empty
+```
+echo "${FRONTEND_IMAGE_REF}"
+```
+
 # Kubeflow Notebooks Setup
 
 

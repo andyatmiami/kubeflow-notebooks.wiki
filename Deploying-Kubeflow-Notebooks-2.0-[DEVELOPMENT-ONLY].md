@@ -235,6 +235,32 @@ kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-prof
 
 # Kubeflow Notebooks Install
 
+With Kubeflow Notebooks 2.0 still being actively developed and without a GA release, the process to install is admittedly a little kludgy.
+- ⚠️ Following commands should be run within a single Terminal session to ensure proper environment variables are defined.
+
+## Identify commit hash to leverage
+
+In the absence of an official release, one must first identify a commit hash that will determine what version of the code is deployed.  Kubeflow Notebooks 2.0 is comprised of 3 main components:
+- `controller`
+- `backend`
+- `frontend`
+
+Each of these components have container images (GitHub packages) published on every push to the `kubeflow/notebooks` `notebooks-v2` branch.  At this point - the best approach will be to deploy based on the latest commit hash of `notebooks-v2` - albeit older versions can certainly be used.
+    - ⚠️ Commits prior to **TODO: INSERT DATE** will not work as the codebase prior to this date did not support remote deployment.
+
+Here is a simple command that will set an environment variable named `NBV2_LATEST_COMMIT` in the terminal session to be subsequently referenced.
+
+```
+NBV2_LATEST_COMMIT=$(curl -s --fail "https://api.github.com/repos/kubeflow/notebooks/branches/notebooks-v2" | jq -r '.commit.sha' 2>/dev/null) && [ -n "$NBV2_LATEST_COMMIT" ] || NBV2_LATEST_COMMIT=""
+```
+
+This value can be inspected via 
+```
+echo "${NBV2_LATEST_COMMIT}"
+```
+
+Additionally, it can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
+
 # Kubeflow Notebooks Setup
 
 

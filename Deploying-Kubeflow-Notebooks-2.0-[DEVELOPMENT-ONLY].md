@@ -13,7 +13,7 @@ This document will outline leveraging `KinD` to deploy Kubeflow Notebooks 2.0 - 
 If you wish to create a new cluster to isolate your Kubeflow Notebooks 2.0 experimentation - the following command will create a new `kind` cluster named `kind`.
 
 ```
-$ KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster --name="kind" --config=<(cat <<EOF
+KIND_EXPERIMENTAL_PROVIDER=podman kind create cluster --name="kind" --config=<(cat <<EOF
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
@@ -37,8 +37,7 @@ EOF
 Once you identified a cluster that is suitable to run Kubeflow Notebooks 2.0 - simply ensure your current k8s context is referencing it.
 
 ```
-$ kubectl config current-context
-kind-kind
+kubectl config current-context
 ```
 
 # Kubeflow Core Install
@@ -50,7 +49,7 @@ kind-kind
 As we are leveraging some infrastructure/components from `kubeflow/manifests` - we need to create the [`kubeflow` namespace](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#kubeflow-namespace) as some overlays expect it to exist.
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-namespace/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-namespace/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 ## Install `cert-manager`
@@ -58,14 +57,16 @@ $ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-namespa
 `cert-manager` should be installed via the [default static install method](https://cert-manager.io/docs/installation/#default-static-install)
 
 ```
-$ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.18.2/cert-manager.yaml
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.18.2/cert-manager.yaml
 ```
 
 Following commands can be used to verify `cert-manager` was successfully installed and workloads ready.
 
 ```
-$ kubectl -n cert-manager --timeout=180s wait --for=condition=Ready pod -l 'app in (cert-manager,webhook)' 
-$ kubectl -n cert-manager --timeout=180s wait --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod endpoints -l 'app in (cert-manager,webhook)'
+kubectl -n cert-manager --timeout=180s wait --for=condition=Ready pod -l 'app in (cert-manager,webhook)' 
+```
+```
+kubectl -n cert-manager --timeout=180s wait --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod endpoints -l 'app in (cert-manager,webhook)'
 ```
 
 ## Install `istio`
@@ -73,15 +74,19 @@ $ kubectl -n cert-manager --timeout=180s wait --for=jsonpath='{.subsets[0].addre
 `istio` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#istio).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-crds/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-namespace/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-install/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-crds/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+```
+```
+kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-namespace/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+```
+```
+kubectl apply -k https://github.com/kubeflow/manifests/common/istio/istio-install/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Following command can be used to verify `istio` was successfully installed and workloads ready.
 
 ```
-$ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s
+kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s
 ```
 
 ## Install `oauth2-proxy`
@@ -89,13 +94,13 @@ $ kubectl wait --for=condition=Ready pods --all -n istio-system --timeout 300s
 `oauth2-proxy` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#oauth2-proxy).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/oauth2-proxy/overlays/m2m-dex-only?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/oauth2-proxy/overlays/m2m-dex-only?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Following command can be used to verify `oauth2-proxy` was successfully installed and workloads ready.
 
 ```
-$ kubectl wait --for=condition=Ready pod -l 'app.kubernetes.io/name=oauth2-proxy' --timeout=180s -n oauth2-proxy
+kubectl wait --for=condition=Ready pod -l 'app.kubernetes.io/name=oauth2-proxy' --timeout=180s -n oauth2-proxy
 ```
 
 ## Install `dex`
@@ -103,13 +108,13 @@ $ kubectl wait --for=condition=Ready pod -l 'app.kubernetes.io/name=oauth2-proxy
 `dex` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#dex).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/dex/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/dex/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Following command can be used to verify `dex` was successfully installed and workloads ready.
 
 ```
-$ kubectl wait --for=condition=Ready pods --all --timeout=180s -n auth
+kubectl wait --for=condition=Ready pods --all --timeout=180s -n auth
 ```
 
 ## Setup various Kubeflow networking configurations
@@ -117,19 +122,19 @@ $ kubectl wait --for=condition=Ready pods --all --timeout=180s -n auth
 Kubeflow k8s `networkpolicies` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#network-policies).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/networkpolicies/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/networkpolicies/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Kubeflow k8s `roles` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#kubeflow-roles).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-roles/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-roles/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Kubeflow `istio` resources should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#kubeflow-istio-resources).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/kubeflow-istio-resources/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/common/istio/kubeflow-istio-resources/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 ## Install `centraldashboard`
@@ -137,13 +142,13 @@ $ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/kubeflow-i
 `centraldashboard` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#central-dashboard).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/applications/centraldashboard/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/applications/centraldashboard/overlays/oauth2-proxy?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Following command can be used to verify `centraldashboard` was successfully installed and workloads ready.
 
 ```
-$ kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --timeout=300s
+kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --timeout=300s
 ```
 
 ⚠️ This setup guide is only intended to facilitate interacting with Kubeflow Notebooks 2.0.  Links and menu items to other applications listed within Central Dashboard **will** `404` as we are not installing those applications.
@@ -154,7 +159,7 @@ As Kubeflow Notebooks 2.0 is not released yet - the Central Dashboard applicatio
 - ⚠️ [`jq` command line utility](https://jqlang.org/download/) must be installed to run this command
 
 ```
-$ kubectl get configmap centraldashboard-config -n kubeflow -o json | \
+kubectl get configmap centraldashboard-config -n kubeflow -o json | \
     jq '.data.links |= (
       fromjson |
       .menuLinks += [{
@@ -186,7 +191,7 @@ kubectl rollout restart -n kubeflow deployment.app/centraldashboard
 And finally, the following command can be used to verify `centraldashboard` was successfully updated and workloads ready.
 
 ```
-$ kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --timeout=300s
+kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --timeout=300s
 ```
 
 ## Install `profile-controller`
@@ -194,13 +199,13 @@ $ kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --t
 `profile-controller` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#profiles--kfam).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/applications/profiles/upstream/overlays/kubeflow?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+kubectl apply -k https://github.com/kubeflow/manifests/applications/profiles/upstream/overlays/kubeflow?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 Following command can be used to verify `profile-controller` was successfully installed and workloads ready.
 
 ```
-$ kubectl wait --for=condition=ready pod -l kustomize.component=profiles -n kubeflow --timeout=300s
+kubectl wait --for=condition=ready pod -l kustomize.component=profiles -n kubeflow --timeout=300s
 ```
 
 ### Create initial `Profile`
@@ -225,7 +230,7 @@ EOF
 Following command can be used to verify `Profile` custom resource was successfully processed.
 
 ```
-$ kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-profile --timeout=180s
+kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-profile --timeout=180s
 ```
 
 # Kubeflow Notebooks Install

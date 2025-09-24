@@ -129,7 +129,7 @@ $ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-roles/b
 Kubeflow `istio` resources should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#kubeflow-istio-resources).
 
 ```
-$ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-istio-resources/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
+$ kubectl apply -k https://github.com/kubeflow/manifests/common/istio/kubeflow-istio-resources/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
 ## Install `centraldashboard`

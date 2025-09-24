@@ -394,26 +394,55 @@ Then, the following command can be used to verify `frontend` was successfully in
 kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-frontend 
 ```
 
-# Kubeflow Notebooks Setup
+## Deploy custom resources
 
+### Deploy `WorkspaceKind`
 
-## Rough Outline
+### Deploy `Workspace`
 
-1. Start with a "clean" cluster (could be local k3s/kind or EKS/etc)
-    - Include some basic “how to get to a clean cluster” by removing any existing/prior installation of Kubeflow Notebooks 2.0 (possibly by label/namespace)
+# Access Kubeflow Notebooks 2.0
 
-5. Install notebooks 2.0 controller/backend/frontend manifests
-    - Apply controller from specific commit (kustomize build for the tag replacement)
-    - Apply backend from specific commit
-    - Apply frontend from specific commit
-6. Port forward the Istio service
-    - Create local /etc/hosts entry for kubeflow.example.com ( pointing to 127.0.0.1 on this port forwarded service )
-    - Ensure that browser sees HTTPS
-        - ex: https://kubeflow.example.com:8443/
-        - ℹ️ warnings related to untrusted/unverified certificate to be expected
-7. Load default WorkspaceKind:
-    - Can use either kubectl or the upload YAML in notebooks 2.0 ui
-8. Basic Workspace usage:
-    - Create Workspace
-    - Connect to Workspace (as a sanity check for Istio)
-        - ⚠️ This would only be feasible if https://github.com/kubeflow/notebooks/pull/500 is merged
+## Add entry to `/etc/hosts`
+
+```
+grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" | sudo tee -a /etc/hosts
+```
+- ℹ️ Will need to enter your password due to `sudo` command
+
+## Port-forward to `istio-ingressgateway`
+
+```
+kubectl -n istio-system port-forward svc/istio-ingressgateway 8080:80
+```
+- ℹ️ This process will run indefinitely in the foreground.  Best to run it in a separate terminal session.
+
+### ⚠️ HTTPS Problems ⚠️ 
+
+Would preferably want to `port-forward` to `:443` of `svc/istio-ingressgateway` so we could interact with the application in a browser over `HTTPS` - but was having issues getting this to work that is _allegedly_ due to complexities with `kind`.
+
+```
+$ kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443
+Forwarding from 127.0.0.1:8443 -> 8443
+Forwarding from [::1]:8443 -> 8443
+Handling connection for 8443
+Handling connection for 8443
+E0924 16:54:03.733223   10757 portforward.go:413] "Unhandled Error" err="an error occurred forwarding 8443 -> 8443: error forwarding port 8443 to pod 5ebfafd3abb77b7238741727cdfc6d056bd3ee262edabc5c2fa5671c0c761dc8, uid : failed to execute portforward in network namespace \"/var/run/netns/cni-b49612c4-1d38-1e30-3b4c-58b07c108853\": failed to connect to localhost:8443 inside namespace \"5ebfafd3abb77b7238741727cdfc6d056bd3ee262edabc5c2fa5671c0c761dc8\", IPv4: dial tcp4 127.0.0.1:8443: connect: connection refused IPv6 dial tcp6 [::1]:8443: connect: connection refused "
+E0924 16:54:03.734452   10757 portforward.go:413] "Unhandled Error" err="an error occurred forwarding 8443 -> 8443: error forwarding port 8443 to pod 5ebfafd3abb77b7238741727cdfc6d056bd3ee262edabc5c2fa5671c0c761dc8, uid : failed to execute portforward in network namespace \"/var/run/netns/cni-b49612c4-1d38-1e30-3b4c-58b07c108853\": failed to connect to localhost:8443 inside namespace \"5ebfafd3abb77b7238741727cdfc6d056bd3ee262edabc5c2fa5671c0c761dc8\", IPv4: dial tcp4 127.0.0.1:8443: connect: connection refused IPv6 dial tcp6 [::1]:8443: connect: connection refused "
+error: lost connection to pod
+```
+- Apparently, issue is that port-forward works by creating a connection inside the pod’s network namespace, and in Kind the pods run inside a Docker network, so HTTPS ports (like 8443) sometimes refuse connections even if the container is listening.
+
+## Access application in browser
+
+Visit http://kubeflow.example.com:8080
+
+Log in credentials:
+- Username: `user@example.com`
+- Password: `12341234`
+
+⚠️ If doing repeated invocations of the process outlined in this WIKI - Dex keys will change which can potentially cause issues with stale cookies during login handshake.  If you see an error after attempting login - simply clear the cookies for this specific domain and log in again.
+
+## Create a Workspace Kind
+
+## Create a Workspace
+

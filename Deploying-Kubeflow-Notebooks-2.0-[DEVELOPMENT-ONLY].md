@@ -53,7 +53,6 @@ As we are leveraging some infrastructure/components from `kubeflow/manifests` - 
 $ kubectl apply -k https://github.com/kubeflow/manifests/common/kubeflow-namespace/base?ref=d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39
 ```
 
-```
 ## Install `cert-manager`
 
 `cert-manager` should be installed via the [default static install method](https://cert-manager.io/docs/installation/#default-static-install)
@@ -178,6 +177,18 @@ $ kubectl get configmap centraldashboard-config -n kubeflow -o json | \
     kubectl apply -f -
 ```
 
+Once the config map changes are applied - you will need to restart the deployment to ensure the changes are rendered.
+
+```
+kubectl rollout restart -n kubeflow deployment.app/centraldashboard
+```
+
+And finally, the following command can be used to verify `centraldashboard` was successfully updated and workloads ready.
+
+```
+$ kubectl wait --for=condition=ready pod -l app=centraldashboard -n kubeflow --timeout=300s
+```
+
 ## Install `profile-controller`
 
 `profile-controller` should be installed leveraging the [`kubeflow/manifests` overlays](https://github.com/kubeflow/manifests/blob/d8d643f1a736b28c525bd9b8ee5c9b2f4a661b39/README.md#profiles--kfam).
@@ -209,6 +220,12 @@ spec:
   plugins: []
   resourceQuotaSpec: {}
 EOF
+```
+
+Following command can be used to verify `Profile` custom resource was successfully processed.
+
+```
+$ kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-profile --timeout=180s
 ```
 
 # Kubeflow Notebooks Install

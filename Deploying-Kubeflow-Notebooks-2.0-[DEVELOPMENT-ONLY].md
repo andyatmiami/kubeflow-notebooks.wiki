@@ -243,9 +243,6 @@ kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-prof
 1. Start with a "clean" cluster (could be local k3s/kind or EKS/etc)
     - Include some basic “how to get to a clean cluster” by removing any existing/prior installation of Kubeflow Notebooks 2.0 (possibly by label/namespace)
 
-3. Install Istio from kubeflow/manifests
-    - ℹ️ this is because to use istio with Kubeflow manifests auth you need to set istio-level configs for ExtAuthZ
-4. Install dashboard from kubeflow/manifests (profile controller, ui, etc)
 5. Install notebooks 2.0 controller/backend/frontend manifests
     - Apply controller from specific commit (kustomize build for the tag replacement)
     - Apply backend from specific commit

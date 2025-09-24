@@ -316,6 +316,84 @@ The `FRONTEND_IMAGE_REF` value should be inspected to confirm its not empty
 echo "${FRONTEND_IMAGE_REF}"
 ```
 
+## Deploy workloads
+
+Now that we have verified references to container images hosted as Github packages - the final step is actually deploying the workloads.
+
+### Install `controller`
+
+Here is a command that:
+- downloads the `controller` manifests into a temporary directory
+- replace the appropriate `image:` field to reference `CONTROLLER_IMAGE_REF` environment variable
+- uses `kustomize` to build the manifests
+- applies the manifests to the cluster
+- cleans up the temporary directory on exit
+
+```
+TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
+curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" && \
+KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" && \
+(cd "$KUSTOM_DIR" && kustomize edit set image "ghcr.io/kubeflow/notebooks/workspaces-controller:latest=${CONTROLLER_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
+```
+
+Then, the following commands can be used to verify `controller` was successfully installed and workloads ready.
+
+```
+kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-controller 
+```
+
+```
+kubectl -n kubeflow-workspaces --timeout=180s wait --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod endpoints -l app.kubernetes.io/name=workspaces-controller
+```
+
+### Install `backend`
+
+Here is a command that:
+- downloads the `backend` manifests into a temporary directory
+- replaces the appropriate `image:` field to reference `BACKEND_IMAGE_REF` environment variable
+- uses `kustomize` to build the manifests
+- applies the manifests to the cluster
+- cleans up the temporary directory on exit
+
+```
+TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
+curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" && \
+KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" && \
+(cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
+```
+
+Then, the following command can be used to verify `backend` was successfully installed and workloads ready.
+
+```
+kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-backend 
+```
+
+
+### Install `frontend`
+
+Here is a command that:
+- downloads the `frontend` manifests into a temporary directory
+- replaces the appropriate `image:` field to reference `FRONTEND_IMAGE_REF` environment variable
+- uses `kustomize` to build the manifests
+- applies the manifests to the cluster
+- cleans up the temporary directory on exit
+
+```
+TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
+curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" && \
+KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" && \
+(cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
+```
+
+Then, the following command can be used to verify `frontend` was successfully installed and workloads ready.
+
+```
+kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-frontend 
+```
+
 # Kubeflow Notebooks Setup
 
 

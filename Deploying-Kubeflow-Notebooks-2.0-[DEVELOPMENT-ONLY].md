@@ -396,9 +396,27 @@ kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l 
 
 ## Deploy custom resources
 
-### Deploy `WorkspaceKind`
+### Create `WorkspaceKind`
 
-### Deploy `Workspace`
+kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
+
+### Create "common" `Workspace` dependent resources
+
+```
+kubectl create -n nbv2-default-profile -k "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_LATEST_COMMIT}"
+```
+
+### Create `Workspace`
+
+```
+kubectl create -n nbv2-default-profile -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+```
+
+The following command can then be used to verify the `Workspace` was spun up correctly:
+```
+kubectl -n nbv2-default-profile --timeout=180s wait --for=jsonpath='{.status.state}=Running' \
+  workspace/jupyterlab-workspace \
+```
 
 # Access Kubeflow Notebooks 2.0
 
@@ -441,8 +459,4 @@ Log in credentials:
 - Password: `12341234`
 
 ⚠️ If doing repeated invocations of the process outlined in this WIKI - Dex keys will change which can potentially cause issues with stale cookies during login handshake.  If you see an error after attempting login - simply clear the cookies for this specific domain and log in again.
-
-## Create a Workspace Kind
-
-## Create a Workspace
 

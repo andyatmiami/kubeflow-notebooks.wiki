@@ -398,7 +398,9 @@ kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l 
 
 ### Create `WorkspaceKind`
 
+```
 kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
+```
 
 ### Create "common" `Workspace` dependent resources
 

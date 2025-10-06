@@ -269,7 +269,7 @@ Now that we have identified a prospective commit hash - the next step is confirm
 
 Here is a command that will set an environment variable named `CONTROLLER_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `controller`.
 ```
-CONTROLLER_IMAGE_REF=$($(
+CONTROLLER_IMAGE_REF=$(
   TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" | jq -r .token) &&
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-controller/tags/list" \
@@ -286,7 +286,7 @@ echo "${CONTROLLER_IMAGE_REF}"
 
 Here is a command that will set an environment variable named `BACKEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `backend`.
 ```
-BACKEND_IMAGE_REF=$($(
+BACKEND_IMAGE_REF=$(
   TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" | jq -r .token) &&
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
@@ -303,7 +303,7 @@ echo "${BACKEND_IMAGE_REF}"
 
 Here is a command that will set an environment variable named `FRONTEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `frontend`.
 ```
-FRONTEND_IMAGE_REF=$($(
+FRONTEND_IMAGE_REF=$(
   TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" | jq -r .token) &&
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \

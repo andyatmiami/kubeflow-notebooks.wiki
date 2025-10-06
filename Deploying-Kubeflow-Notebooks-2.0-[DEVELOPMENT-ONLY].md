@@ -333,7 +333,7 @@ Here is a command that:
 TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
 curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" && \
+KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" && \
 (cd "$KUSTOM_DIR" && kustomize edit set image "ghcr.io/kubeflow/notebooks/workspaces-controller:latest=${CONTROLLER_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
 ```
 
@@ -360,7 +360,7 @@ Here is a command that:
 TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
 curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" && \
+KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" && \
 (cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
 ```
 
@@ -384,7 +384,7 @@ Here is a command that:
 TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
 curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/kubeflow-notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" && \
+KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" && \
 (cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
 ```
 

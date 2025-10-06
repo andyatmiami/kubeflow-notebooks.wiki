@@ -416,8 +416,7 @@ kubectl create -n nbv2-default-profile -f "https://raw.githubusercontent.com/kub
 
 The following command can then be used to verify the `Workspace` was spun up correctly:
 ```
-kubectl -n nbv2-default-profile --timeout=180s wait --for=jsonpath='{.status.state}=Running' \
-  workspace/jupyterlab-workspace \
+kubectl -n nbv2-default-profile --timeout=180s wait --for=jsonpath='{.status.state}=Running' workspace/jupyterlab-workspace
 ```
 
 # Access Kubeflow Notebooks 2.0

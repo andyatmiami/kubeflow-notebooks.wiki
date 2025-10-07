@@ -458,7 +458,7 @@ kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443
 
 ## Access application in browser
 
-Visit http://kubeflow.example.com:8080
+Visit https://kubeflow.example.com:8443
 - ⚠️ Due to the self-signed key/cert pair we created above, accessing the application through the browser will typically raise a warning about the connection being not trusted and/or not private.
 
 Log in credentials:

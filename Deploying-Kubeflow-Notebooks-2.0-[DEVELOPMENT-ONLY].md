@@ -520,7 +520,7 @@ kubectl  wait certificate/kubeflow-cert \
 ### 4.7 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
 ```shell
-kubectl get gateway/kubeflow-gateway 
+kubectl get gateway/kubeflow-gateway \
   --namespace kubeflow \
   --output json \
 | jq '

@@ -145,7 +145,7 @@ kubectl wait pods \
   --timeout=180s
 ```
 
-## 1.7 - Deploy Kubeflow Profile Controller
+### 1.7 - Deploy Kubeflow Profile Controller
 
 Kubeflow uses a component called the "Profile Controller" to manage user and team [Profiles](https://www.kubeflow.org/docs/components/central-dash/profiles/), which are effectively managed [Kubernetes Namespaces](https://kubernetes.io/docs/tutorials/cluster-management/namespaces-walkthrough/).
 

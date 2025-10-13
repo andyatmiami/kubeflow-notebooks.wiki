@@ -298,7 +298,7 @@ TMPDIR=$(mktemp -d) \
 )
 
 # wait for pods to be ready
-kubectl wait pods -l 
+kubectl wait pods \
   --namespace kubeflow-workspaces \
   --for=condition=ready \
   --selector app.kubernetes.io/name=workspaces-controller \
@@ -350,7 +350,7 @@ TMPDIR=$(mktemp -d) \
 )
 
 # wait for pods to be ready
-kubectl wait pods -l 
+kubectl wait pods \
   --namespace kubeflow-workspaces \
   --for=condition=ready \
   --selector app.kubernetes.io/name=workspaces-backend \
@@ -395,7 +395,7 @@ TMPDIR=$(mktemp -d) \
 )
 
 # wait for pods to be ready
-kubectl wait pods -l 
+kubectl wait pods \
   --namespace kubeflow-workspaces \
   --for=condition=ready \
   --selector app.kubernetes.io/name=workspaces-frontend \

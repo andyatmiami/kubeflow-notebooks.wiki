@@ -464,7 +464,8 @@ kubectl wait workspaces/jupyterlab-workspace \
 > Will need to enter your password due to `sudo` command
 
 ```shell
-grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" | sudo tee -a /etc/hosts
+grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" \
+| sudo tee -a /etc/hosts
 ```
 
 ### 4.6 - Create TLS secret for kubeflow-gateway for HTTPS traffic

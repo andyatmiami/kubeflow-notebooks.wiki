@@ -292,7 +292,7 @@ TMPDIR=$(mktemp -d) \
 && KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/controller/config/default" \
 && ( \
   cd "$KUSTOM_DIR" \
-  && kustomize edit set image "workspaces-controller=${CONTROLLER_IMAGE_REF}" \
+  && kustomize edit set image "ghcr.io/kubeflow/notebooks/workspaces-controller:latest=${CONTROLLER_IMAGE_REF}" \
   && kustomize build . \
   | kubectl apply -f - \
 )

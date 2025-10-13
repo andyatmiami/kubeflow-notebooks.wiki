@@ -370,7 +370,7 @@ Here is a command that:
 ```shell
 FRONTEND_IMAGE_REF=$(
   TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" 
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" \
     | jq -r .token
   ) && \
   curl -s -H "Authorization: Bearer $TOKEN" \

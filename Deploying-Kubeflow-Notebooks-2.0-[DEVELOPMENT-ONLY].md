@@ -226,7 +226,9 @@ kubectl get configmap "centraldashboard-config" \
 
 ### Create initial `Profile`
 
-In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.  The following command will create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
+In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.
+
+Use the following commands to create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
 
 ```
 cat <<EOF | kubectl apply -f -
@@ -241,18 +243,20 @@ spec:
   plugins: []
   resourceQuotaSpec: {}
 EOF
-```
 
-Following command can be used to verify `Profile` custom resource was successfully processed.
-
-```
-kubectl wait --for=jsonpath='{.status.phase}'=Active namespace nbv2-default-profile --timeout=180s
+# wait for namespace to be active
+kubectl wait namespaces/nbv2-default-profile \
+  --for=jsonpath='{.status.phase}'=Active \
+  --timeout=180s
 ```
 
 # Kubeflow Notebooks Install
 
-With Kubeflow Notebooks 2.0 still being actively developed and without a GA release, the process to install is admittedly a little kludgy.
-- ⚠️ Following commands should be run within a single Terminal session to ensure proper environment variables are defined.
+> [!IMPORTANT]
+>
+> With Kubeflow Notebooks 2.0 still being actively developed and without a GA release, the process to install is admittedly a little kludgy.
+> Commands included in this section should be run within a single Terminal session to ensure environment variables are shared.
+
 
 ## Identify commit hash to leverage
 
@@ -262,20 +266,25 @@ In the absence of an official release, one must first identify a commit hash tha
 - `frontend`
 
 Each of these components have container images (GitHub packages) published on every push to the `kubeflow/notebooks` `notebooks-v2` branch.  At this point - the best approach will be to deploy based on the latest commit hash of `notebooks-v2` - albeit older versions can certainly be used.
-    - ⚠️ Commits prior to **TODO: INSERT DATE** will not work as the codebase prior to this date did not support remote deployment.
 
-Here is a simple command that will set an environment variable named `NBV2_LATEST_COMMIT` in the terminal session to be subsequently referenced.
+> [!NOTE]
+> 
+> Commits prior to Oct 2, 2025 will not work as the codebase prior to this date did not support remote deployment.
+
+Use the following commands to set the most recent commit hash of the `notebooks-v2` branch in an environment variable named `NBV2_LATEST_COMMIT` in the terminal session.
 
 ```
-NBV2_LATEST_COMMIT=$(curl -s --fail "https://api.github.com/repos/kubeflow/notebooks/branches/notebooks-v2" | jq -r '.commit.sha' 2>/dev/null) && [ -n "$NBV2_LATEST_COMMIT" ] || NBV2_LATEST_COMMIT=""
-```
+NBV2_LATEST_COMMIT=$(
+   curl -s --fail "https://api.github.com/repos/kubeflow/notebooks/branches/notebooks-v2" \
+   | jq -r '.commit.sha' 2>/dev/null \
+) \
+&& [ -n "$NBV2_LATEST_COMMIT" ] | NBV2_LATEST_COMMIT=""
 
-This value can be inspected via 
-```
+# print value
 echo "${NBV2_LATEST_COMMIT}"
 ```
 
-Additionally, it can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
+Additionally, this commit hash can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
 
 ## Identify container images to reference
 
@@ -283,52 +292,68 @@ Now that we have identified a prospective commit hash - the next step is confirm
 
 ### `controller` container image
 
-Here is a command that will set an environment variable named `CONTROLLER_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `controller`.
+Use the following commands to set the `workspaces-controller` image reference in an environment variable named `CONTROLLER_IMAGE_REF` in the terminal session.
 ```
 CONTROLLER_IMAGE_REF=$(
-  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" | jq -r .token) &&
+  TOKEN=$(
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" \
+    | jq -r .token
+  ) && \
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-controller/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-controller:\($TAG)" else "" end'
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
+    .tags 
+    | index($TAG) 
+    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-controller:\($TAG)" else "" end
+  '
 )
-```
 
-The `CONTROLLER_IMAGE_REF` value should be inspected to confirm its not empty
-```
+# print value
 echo "${CONTROLLER_IMAGE_REF}"
 ```
 
+
 ### `backend` container image
 
-Here is a command that will set an environment variable named `BACKEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `backend`.
+Use the following commands to set the `workspaces-backend` image reference in an environment variable named `BACKEND_IMAGE_REF` in the terminal session.
 ```
 BACKEND_IMAGE_REF=$(
-  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" | jq -r .token) &&
+  TOKEN=$(
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" \
+    | jq -r .token
+  ) && \
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end'
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
+    .tags 
+    | index($TAG) 
+    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end
+  '
 )
-```
 
-The `BACKEND_IMAGE_REF` value should be inspected to confirm its not empty
-```
+# print value
 echo "${BACKEND_IMAGE_REF}"
 ```
 
 ### `frontend` container image
 
-Here is a command that will set an environment variable named `FRONTEND_IMAGE_REF` in the terminal session to be subsequently referenced when deploying the `frontend`.
+Use the following commands to set the `workspaces-frontend` image reference in an environment variable named `FRONTEND_IMAGE_REF` in the terminal session.
 ```
 FRONTEND_IMAGE_REF=$(
-  TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" | jq -r .token) &&
+  TOKEN=$(
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" 
+    | jq -r .token
+  ) && \
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '.tags | index($TAG) | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end'
+  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
+    .tags 
+    | index($TAG) 
+    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end
+  '
 )
-```
 
-The `FRONTEND_IMAGE_REF` value should be inspected to confirm its not empty
-```
+# print value
 echo "${FRONTEND_IMAGE_REF}"
 ```
 
@@ -346,21 +371,31 @@ Here is a command that:
 - cleans up the temporary directory on exit
 
 ```
-TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
-curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" && \
-(cd "$KUSTOM_DIR" && kustomize edit set image "ghcr.io/kubeflow/notebooks/workspaces-controller:latest=${CONTROLLER_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
-```
+TMPDIR=$(mktemp -d) \
+&& trap "rm -rf $TMPDIR" EXIT \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" \
+&& ( \
+  cd "$KUSTOM_DIR" \
+  && kustomize edit set image "workspaces-controller=${CONTROLLER_IMAGE_REF}" \
+  && kustomize build . \
+  | kubectl apply -f - \
+)
 
-Then, the following commands can be used to verify `controller` was successfully installed and workloads ready.
+# wait for pods to be ready
+kubectl wait pods -l 
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-controller \
+  --timeout=180s
 
-```
-kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-controller 
-```
-
-```
-kubectl -n kubeflow-workspaces --timeout=180s wait --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod endpoints -l app.kubernetes.io/name=workspaces-controller
+# wait for webhook to be ready
+kubectl wait endpoints \
+  --namespace kubeflow-workspaces \
+  --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod \
+  --selector app.kubernetes.io/name=workspaces-controller \
+  --timeout=180s
 ```
 
 ### Install `backend`
@@ -373,19 +408,25 @@ Here is a command that:
 - cleans up the temporary directory on exit
 
 ```
-TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
-curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" && \
-(cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
-```
+TMPDIR=$(mktemp -d) \
+&& trap "rm -rf $TMPDIR" EXIT \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" \
+&& ( \
+  cd "$KUSTOM_DIR" \
+  && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" \
+  && kustomize build . \
+  | kubectl apply -f - \
+)
 
-Then, the following command can be used to verify `backend` was successfully installed and workloads ready.
-
+# wait for pods to be ready
+kubectl wait pods -l 
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-backend \
+  --timeout=180s
 ```
-kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-backend 
-```
-
 
 ### Install `frontend`
 
@@ -397,17 +438,24 @@ Here is a command that:
 - cleans up the temporary directory on exit
 
 ```
-TMPDIR=$(mktemp -d) && trap "rm -rf $TMPDIR" EXIT && \
-curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" && \
-KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" && \
-(cd "$KUSTOM_DIR" && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" && kustomize build . | kubectl apply -f -)
-```
+TMPDIR=$(mktemp -d) \
+&& trap "rm -rf $TMPDIR" EXIT \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+  | tar -xz -C "$TMPDIR" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" \
+&& ( \
+  cd "$KUSTOM_DIR" \
+  && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" \
+  && kustomize build . \
+  | kubectl apply -f - \
+)
 
-Then, the following command can be used to verify `frontend` was successfully installed and workloads ready.
-
-```
-kubectl -n kubeflow-workspaces --timeout=180s wait --for=condition=ready pod -l app.kubernetes.io/name=workspaces-frontend 
+# wait for pods to be ready
+kubectl wait pods -l 
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-frontend \
+  --timeout=180s
 ```
 
 ## Deploy custom resources
@@ -421,18 +469,23 @@ kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_L
 ### Create "common" `Workspace` dependent resources
 
 ```
-kubectl create -n nbv2-default-profile -k "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_LATEST_COMMIT}"
+kubectl create \
+  --namespace nbv2-default-profile \
+  --kustomize "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_LATEST_COMMIT}"
 ```
 
 ### Create `Workspace`
 
 ```
-kubectl create -n nbv2-default-profile -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
-```
+kubectl create \
+  --namespace nbv2-default-profile \
+  -f  https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
 
-The following command can then be used to verify the `Workspace` was spun up correctly:
-```
-kubectl -n nbv2-default-profile --timeout=180s wait --for=jsonpath='{.status.state}=Running' workspace/jupyterlab-workspace
+# wait for workspace to be running
+kubectl wait workspaces/jupyterlab-workspace \
+  --namespace nbv2-default-profile \
+  --for=jsonpath='{.status.state}=Running' \
+  --timeout=180s 
 ```
 
 # Access Kubeflow Notebooks 2.0
@@ -452,17 +505,37 @@ Here is a command that:
 - cleans up the temporary directory on exit
 
 ```
-tmpdir=$(mktemp -d) && trap 'rm -rf "$tmpdir"' EXIT && \
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=kubeflow.example.com" -keyout "$tmpdir/tls.key" -out "$tmpdir/tls.crt" && \
-kubectl -n istio-system create secret tls kubeflow-tls --key="$tmpdir/tls.key" --cert="$tmpdir/tls.crt" --dry-run=client -o yaml | kubectl apply -f -
+TMPDIR=$(mktemp -d) && trap 'rm -rf "$TMDIR"' EXIT \
+&& openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=kubeflow.example.com" -keyout "$tmpdir/tls.key" -out "$tmpdir/tls.crt" \
+&& kubectl -n istio-system create secret tls kubeflow-tls --key="$tmpdir/tls.key" --cert="$tmpdir/tls.crt" --dry-run=client -o yaml \
+| kubectl apply -f -
 ```
 
 ## Update `kubeflow-gateway` resource to enable HTTPS protocol
 
 ```
-kubectl get gateway kubeflow-gateway -n kubeflow -o json \
-  | jq 'if any(.spec.servers[]; .port.number == 443) then . else .spec.servers += [{"port":{"name":"https","number":443,"protocol":"HTTPS"},"tls":{"mode":"SIMPLE","credentialName":"kubeflow-tls"},"hosts":["*"]}] end' \
-  | kubectl apply -f -
+kubectl get gateway/kubeflow-gateway 
+  --namespace kubeflow \
+  --output json \
+| jq '
+  if any(.spec.servers[]; .port.number == 443) 
+  then . 
+  else 
+    .spec.servers += [
+      {
+        "port":{
+          "name":"https",
+          "number":443,
+          "protocol":"HTTPS"
+        },
+        "tls":{
+          "mode":"SIMPLE",
+          "credentialName":"kubeflow-tls"
+        },
+        "hosts":["*"]
+      }
+    ] end' \
+| kubectl apply -f -
 ```
 
 ## Port-forward to `istio-ingressgateway`

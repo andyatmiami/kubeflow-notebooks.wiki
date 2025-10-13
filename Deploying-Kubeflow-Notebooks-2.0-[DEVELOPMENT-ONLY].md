@@ -478,10 +478,43 @@ Here is a command that:
 - cleans up the temporary directory on exit
 
 ```shell
-TMPDIR=$(mktemp -d) && trap 'rm -rf "$TMDIR"' EXIT \
-&& openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=kubeflow.example.com" -keyout "$tmpdir/tls.key" -out "$tmpdir/tls.crt" \
-&& kubectl -n istio-system create secret tls kubeflow-tls --key="$tmpdir/tls.key" --cert="$tmpdir/tls.crt" --dry-run=client -o yaml \
-| kubectl apply -f -
+kubectl apply -f - <<EOF
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-cluster-issuer
+spec:
+  selfSigned: {}
+EOF
+
+# wait for issuer ready
+kubectl wait clusterissuers/selfsigned-cluster-issuer \
+  --for=condition=Ready \
+  --timeout=60s
+
+kubectl apply -f - <<EOF
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: kubeflow-cert
+  namespace: istio-system
+spec:
+  secretName: kubeflow-tls
+  duration: 8760h # 365 days
+  renewBefore: 720h # 30 days before expiry
+  commonName: kubeflow.example.com
+  dnsNames:
+    - kubeflow.example.com
+  issuerRef:
+    name: selfsigned-cluster-issuer
+    kind: ClusterIssuer
+EOF
+
+# wait for certificate ready
+kubectl  wait certificate/kubeflow-cert \
+  --namespace=istio-system \
+  --for=condition=Ready \
+  --timeout=60s
 ```
 
 ### 4.7 - Update `kubeflow-gateway` resource to enable HTTPS protocol

@@ -224,33 +224,7 @@ kubectl get configmap "centraldashboard-config" \
 ---
 ---
 
-### Create initial `Profile`
-
-In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.
-
-Use the following commands to create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
-
-```
-cat <<EOF | kubectl apply -f -
-apiVersion: kubeflow.org/v1beta1
-kind: Profile
-metadata:
-  name: nbv2-default-profile
-spec:
-  owner:
-    kind: User
-    name: user@example.com
-  plugins: []
-  resourceQuotaSpec: {}
-EOF
-
-# wait for namespace to be active
-kubectl wait namespaces/nbv2-default-profile \
-  --for=jsonpath='{.status.phase}'=Active \
-  --timeout=180s
-```
-
-# Kubeflow Notebooks Install
+## 3 - Kubeflow Notebooks
 
 > [!IMPORTANT]
 >
@@ -258,7 +232,7 @@ kubectl wait namespaces/nbv2-default-profile \
 > Commands included in this section should be run within a single Terminal session to ensure environment variables are shared.
 
 
-## Identify commit hash to leverage
+### 3.1 - Identify commit hash to leverage
 
 In the absence of an official release, one must first identify a commit hash that will determine what version of the code is deployed.  Kubeflow Notebooks 2.0 is comprised of 3 main components:
 - `controller`
@@ -271,29 +245,32 @@ Each of these components have container images (GitHub packages) published on ev
 > 
 > Commits prior to Oct 2, 2025 will not work as the codebase prior to this date did not support remote deployment.
 
-Use the following commands to set the most recent commit hash of the `notebooks-v2` branch in an environment variable named `NBV2_LATEST_COMMIT` in the terminal session.
+Use the following commands to set the most recent commit hash of the `notebooks-v2` branch in an environment variable named `NBV2_TARGET_COMMIT` in the terminal session.
 
 ```
-NBV2_LATEST_COMMIT=$(
+NBV2_TARGET_COMMIT=$(
    curl -s --fail "https://api.github.com/repos/kubeflow/notebooks/branches/notebooks-v2" \
    | jq -r '.commit.sha' 2>/dev/null \
 ) \
-&& [ -n "$NBV2_LATEST_COMMIT" ] | NBV2_LATEST_COMMIT=""
+&& [ -n "$NBV2_TARGET_COMMIT" ] | NBV2_TARGET_COMMIT=""
 
 # print value
-echo "${NBV2_LATEST_COMMIT}"
+echo "${NBV2_TARGET_COMMIT}"
 ```
 
 Additionally, this commit hash can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
 
-## Identify container images to reference
+### 3.2 - Deploy `controller`
 
-Now that we have identified a prospective commit hash - the next step is confirming there is in fact a package published for that commit hash for each of the Kubeflow Notebooks 2.0 components.
+Here is a command that:
+- computes the `controller` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
+- downloads the `controller` manifests into a temporary directory
+- replace the appropriate `image:` field to reference `CONTROLLER_IMAGE_REF` environment variable
+- uses `kustomize` to build the manifests
+- applies the manifests to the cluster
+- cleans up the temporary directory on exit
 
-### `controller` container image
-
-Use the following commands to set the `workspaces-controller` image reference in an environment variable named `CONTROLLER_IMAGE_REF` in the terminal session.
-```
+```shell
 CONTROLLER_IMAGE_REF=$(
   TOKEN=$(
     curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" \
@@ -301,81 +278,18 @@ CONTROLLER_IMAGE_REF=$(
   ) && \
   curl -s -H "Authorization: Bearer $TOKEN" \
        "https://ghcr.io/v2/kubeflow/notebooks/workspaces-controller/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
+  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
     .tags 
     | index($TAG) 
     | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-controller:\($TAG)" else "" end
   '
 )
 
-# print value
-echo "${CONTROLLER_IMAGE_REF}"
-```
-
-
-### `backend` container image
-
-Use the following commands to set the `workspaces-backend` image reference in an environment variable named `BACKEND_IMAGE_REF` in the terminal session.
-```
-BACKEND_IMAGE_REF=$(
-  TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" \
-    | jq -r .token
-  ) && \
-  curl -s -H "Authorization: Bearer $TOKEN" \
-       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
-    .tags 
-    | index($TAG) 
-    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end
-  '
-)
-
-# print value
-echo "${BACKEND_IMAGE_REF}"
-```
-
-### `frontend` container image
-
-Use the following commands to set the `workspaces-frontend` image reference in an environment variable named `FRONTEND_IMAGE_REF` in the terminal session.
-```
-FRONTEND_IMAGE_REF=$(
-  TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" 
-    | jq -r .token
-  ) && \
-  curl -s -H "Authorization: Bearer $TOKEN" \
-       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_LATEST_COMMIT}" '
-    .tags 
-    | index($TAG) 
-    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end
-  '
-)
-
-# print value
-echo "${FRONTEND_IMAGE_REF}"
-```
-
-## Deploy workloads
-
-Now that we have verified references to container images hosted as Github packages - the final step is actually deploying the workloads.
-
-### Install `controller`
-
-Here is a command that:
-- downloads the `controller` manifests into a temporary directory
-- replace the appropriate `image:` field to reference `CONTROLLER_IMAGE_REF` environment variable
-- uses `kustomize` to build the manifests
-- applies the manifests to the cluster
-- cleans up the temporary directory on exit
-
-```
 TMPDIR=$(mktemp -d) \
 && trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/controller/config/default" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/controller/config/default" \
 && ( \
   cd "$KUSTOM_DIR" \
   && kustomize edit set image "workspaces-controller=${CONTROLLER_IMAGE_REF}" \
@@ -398,21 +312,36 @@ kubectl wait endpoints \
   --timeout=180s
 ```
 
-### Install `backend`
+### 3.3 - Deploy `backend`
 
 Here is a command that:
+- computes the `backend` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
 - downloads the `backend` manifests into a temporary directory
 - replaces the appropriate `image:` field to reference `BACKEND_IMAGE_REF` environment variable
 - uses `kustomize` to build the manifests
 - applies the manifests to the cluster
 - cleans up the temporary directory on exit
 
-```
+```shell
+BACKEND_IMAGE_REF=$(
+  TOKEN=$(
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" \
+    | jq -r .token
+  ) && \
+  curl -s -H "Authorization: Bearer $TOKEN" \
+       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
+  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
+    .tags 
+    | index($TAG) 
+    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end
+  '
+)
+
 TMPDIR=$(mktemp -d) \
 && trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" \
 && ( \
   cd "$KUSTOM_DIR" \
   && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" \
@@ -428,21 +357,36 @@ kubectl wait pods -l
   --timeout=180s
 ```
 
-### Install `frontend`
+### 3.3 - Deploy `frontend`
 
 Here is a command that:
+- computes the `frontend` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
 - downloads the `frontend` manifests into a temporary directory
 - replaces the appropriate `image:` field to reference `FRONTEND_IMAGE_REF` environment variable
 - uses `kustomize` to build the manifests
 - applies the manifests to the cluster
 - cleans up the temporary directory on exit
 
-```
+```shell
+FRONTEND_IMAGE_REF=$(
+  TOKEN=$(
+    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" 
+    | jq -r .token
+  ) && \
+  curl -s -H "Authorization: Bearer $TOKEN" \
+       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \
+  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
+    .tags 
+    | index($TAG) 
+    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end
+  '
+)
+
 TMPDIR=$(mktemp -d) \
 && trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_LATEST_COMMIT}.tar.gz" \
+&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
   | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_LATEST_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" \
+&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" \
 && ( \
   cd "$KUSTOM_DIR" \
   && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" \
@@ -458,28 +402,54 @@ kubectl wait pods -l
   --timeout=180s
 ```
 
-## Deploy custom resources
+## 4 - Resources and Access
 
-### Create `WorkspaceKind`
+### 4.1 - Create `WorkspaceKind`
 
+```shell
+kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
 ```
-kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
+
+### 4.2 - Create initial `Profile`
+
+In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.
+
+Use the following commands to create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
+
+```shell
+cat <<EOF | kubectl apply -f -
+apiVersion: kubeflow.org/v1beta1
+kind: Profile
+metadata:
+  name: nbv2-default-profile
+spec:
+  owner:
+    kind: User
+    name: user@example.com
+  plugins: []
+  resourceQuotaSpec: {}
+EOF
+
+# wait for namespace to be active
+kubectl wait namespaces/nbv2-default-profile \
+  --for=jsonpath='{.status.phase}'=Active \
+  --timeout=180s
 ```
 
-### Create "common" `Workspace` dependent resources
+### 4.3 - Create "common" `Workspace` dependent resources
 
-```
+```shell
 kubectl create \
   --namespace nbv2-default-profile \
-  --kustomize "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_LATEST_COMMIT}"
+  --kustomize "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_TARGET_COMMIT}"
 ```
 
-### Create `Workspace`
+### 4.4 - Create `Workspace`
 
-```
+```shell
 kubectl create \
   --namespace nbv2-default-profile \
-  -f  https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_LATEST_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+  -f  "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
 
 # wait for workspace to be running
 kubectl wait workspaces/jupyterlab-workspace \
@@ -488,32 +458,32 @@ kubectl wait workspaces/jupyterlab-workspace \
   --timeout=180s 
 ```
 
-# Access Kubeflow Notebooks 2.0
+### 4.5 - Add entry to `/etc/hosts`
+> [!IMPORTANT]
+>
+> Will need to enter your password due to `sudo` command
 
-## Add entry to `/etc/hosts`
-
-```
+```shell
 grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" | sudo tee -a /etc/hosts
 ```
-- ℹ️ Will need to enter your password due to `sudo` command
 
-## Create TLS secret for kubeflow-gateway for HTTPS traffic
+### 4.6 - Create TLS secret for kubeflow-gateway for HTTPS traffic
 
 Here is a command that:
 - generates a self-signed 2048-bit RSA certificate and private key for kubeflow.example.com (valid 1 year) and saves them to a temporary directory.
 - creates a k8s TLS Secret in the `istio-system` `namespace` that contains the generated key/cert pair
 - cleans up the temporary directory on exit
 
-```
+```shell
 TMPDIR=$(mktemp -d) && trap 'rm -rf "$TMDIR"' EXIT \
 && openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=kubeflow.example.com" -keyout "$tmpdir/tls.key" -out "$tmpdir/tls.crt" \
 && kubectl -n istio-system create secret tls kubeflow-tls --key="$tmpdir/tls.key" --cert="$tmpdir/tls.crt" --dry-run=client -o yaml \
 | kubectl apply -f -
 ```
 
-## Update `kubeflow-gateway` resource to enable HTTPS protocol
+### 4.7 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
-```
+```shell
 kubectl get gateway/kubeflow-gateway 
   --namespace kubeflow \
   --output json \
@@ -538,21 +508,31 @@ kubectl get gateway/kubeflow-gateway
 | kubectl apply -f -
 ```
 
-## Port-forward to `istio-ingressgateway`
+### 4.8 - Port-forward to `istio-ingressgateway`
 
-```
+> [!TIP]
+>
+> This process will run indefinitely in the foreground.  Best to run it in a separate terminal session.
+
+```shell
 kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443
 ```
-- ℹ️ This process will run indefinitely in the foreground.  Best to run it in a separate terminal session.
 
-## Access application in browser
+### 4.9 - Access application in browser
+
+> [!IMPORTANT]
+>
+> Due to the self-signed key/cert pair we created above, accessing the application through the browser will typically raise a warning about the connection being not trusted and/or not private.
 
 Visit https://kubeflow.example.com:8443
-- ⚠️ Due to the self-signed key/cert pair we created above, accessing the application through the browser will typically raise a warning about the connection being not trusted and/or not private.
+
+> [!IMPORTANT]
+>
+> If doing repeated invocations of the process outlined in this WIKI - Dex keys will change which can potentially cause issues with stale cookies during login handshake.  
+> If you see an error after attempting login - simply clear the cookies for this specific domain and log in again.
 
 Log in credentials:
 - Username: `user@example.com`
 - Password: `12341234`
 
-⚠️ If doing repeated invocations of the process outlined in this WIKI - Dex keys will change which can potentially cause issues with stale cookies during login handshake.  If you see an error after attempting login - simply clear the cookies for this specific domain and log in again.
 

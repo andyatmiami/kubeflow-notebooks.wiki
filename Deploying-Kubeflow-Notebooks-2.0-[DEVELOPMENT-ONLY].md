@@ -220,6 +220,26 @@ kubectl get configmap "centraldashboard-config" \
  | kubectl apply -f -
 ```
 
+## 3 - Kubeflow Notebooks 2.0
+
+Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repository under the [`notebooks-v2`](https://github.com/kubeflow/notebooks/tree/notebooks-v2) branch.
+
+### 3.1 - Prepare Manifests
+
+Explain that there are 3 components...
+
+Link to github location of refs/shas that are available. 
+
+```shell
+# make a temp folder (prevent people messing their env up)
+
+# download the code using 3 calls to `kustomize localize`
+# https://kubectl.docs.kubernetes.io/references/kustomize/cmd/localize/
+
+# update the imsages we care about using 3 calls to `kustomize edit...`
+# ...
+```
+
 ---
 ---
 ---

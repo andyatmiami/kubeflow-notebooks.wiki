@@ -242,15 +242,8 @@ read -r COMMIT_SHA _ < <(
 )
 
 YQ_FILTER='
-  (
-    . 
-    | select(.kind == "Deployment") 
-    | .spec.template.spec.containers[]
-    | select(
-        .image 
-        | contains(env(IMAGE))
-      ).image
-  ) = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
+  (. | select(.kind == "Deployment") | .spec.template.spec.containers // []) 
+  |= with(.[]; select(.image | contains(env(IMAGE))) |= .image = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG))
 '
 
 
@@ -277,11 +270,7 @@ kubectl wait endpoints \
 IMAGE_NAME="workspaces-backend"
 kustomize build "${REPO_URL}/workspaces/backend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
 
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
-  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
-    | select(.image | contains(env(IMAGE))).image)
-    = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
-  ' "${TMP_MANIFEST_YAML}" \
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
 | kubectl apply -f -
   
 # wait for backend pods to be ready
@@ -294,11 +283,7 @@ kubectl wait pods \
 IMAGE_NAME="workspaces-frontend"
 kustomize build "${REPO_URL}/workspaces/frontend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
 
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
-  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
-    | select(.image | contains(env(IMAGE))).image)
-    = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
-  ' "${TMP_MANIFEST_YAML}" \
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
 | kubectl apply -f -
 
 # wait for frontend pods to be ready
@@ -313,185 +298,6 @@ kubectl wait pods \
 ---
 ---
 
-## 3 - Kubeflow Notebooks
-
-> [!IMPORTANT]
->
-> With Kubeflow Notebooks 2.0 still being actively developed and without a GA release, the process to install is admittedly a little kludgy.
-> Commands included in this section should be run within a single Terminal session to ensure environment variables are shared.
-
-
-### 3.1 - Identify commit hash to leverage
-
-In the absence of an official release, one must first identify a commit hash that will determine what version of the code is deployed.  Kubeflow Notebooks 2.0 is comprised of 3 main components:
-- `controller`
-- `backend`
-- `frontend`
-
-Each of these components have container images (GitHub packages) published on every push to the `kubeflow/notebooks` `notebooks-v2` branch.  At this point - the best approach will be to deploy based on the latest commit hash of `notebooks-v2` - albeit older versions can certainly be used.
-
-> [!NOTE]
-> 
-> Commits prior to Oct 2, 2025 will not work as the codebase prior to this date did not support remote deployment.
-
-Use the following commands to set the most recent commit hash of the `notebooks-v2` branch in an environment variable named `NBV2_TARGET_COMMIT` in the terminal session.
-
-```
-NBV2_TARGET_COMMIT=$(
-   curl -s --fail "https://api.github.com/repos/kubeflow/notebooks/branches/notebooks-v2" \
-   | jq -r '.commit.sha' 2>/dev/null \
-) \
-&& [ -n "$NBV2_TARGET_COMMIT" ] | NBV2_TARGET_COMMIT=""
-
-# print value
-echo "${NBV2_TARGET_COMMIT}"
-```
-
-Additionally, this commit hash can be verified/cross-referenced from the [`Commits` page on `notebooks-v2` branch](https://github.com/kubeflow/notebooks/commits/notebooks-v2/)
-
-### 3.2 - Deploy `controller`
-
-Here is a command that:
-- computes the `controller` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
-- downloads the `controller` manifests into a temporary directory
-- replace the appropriate `image:` field to reference `CONTROLLER_IMAGE_REF` environment variable
-- uses `kustomize` to build the manifests
-- applies the manifests to the cluster
-- cleans up the temporary directory on exit
-
-```shell
-CONTROLLER_IMAGE_REF=$(
-  TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-controller:pull" \
-    | jq -r .token
-  ) && \
-  curl -s -H "Authorization: Bearer $TOKEN" \
-       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-controller/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
-    .tags 
-    | index($TAG) 
-    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-controller:\($TAG)" else "" end
-  '
-)
-
-TMPDIR=$(mktemp -d) \
-&& trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/controller/config/default" \
-&& ( \
-  cd "$KUSTOM_DIR" \
-  && kustomize edit set image \
-    "workspaces-controller=${CONTROLLER_IMAGE_REF}" \
-    "ghcr.io/kubeflow/notebooks/workspaces-controller:latest=${CONTROLLER_IMAGE_REF}" \
-  && kustomize build . \
-  | kubectl apply -f - \
-)
-
-# wait for pods to be ready
-kubectl wait pods \
-  --namespace kubeflow-workspaces \
-  --for=condition=ready \
-  --selector app.kubernetes.io/name=workspaces-controller \
-  --timeout=180s
-
-# wait for webhook to be ready
-kubectl wait endpoints \
-  --namespace kubeflow-workspaces \
-  --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod \
-  --selector app.kubernetes.io/name=workspaces-controller \
-  --timeout=180s
-```
-
-### 3.3 - Deploy `backend`
-
-Here is a command that:
-- computes the `backend` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
-- downloads the `backend` manifests into a temporary directory
-- replaces the appropriate `image:` field to reference `BACKEND_IMAGE_REF` environment variable
-- uses `kustomize` to build the manifests
-- applies the manifests to the cluster
-- cleans up the temporary directory on exit
-
-```shell
-BACKEND_IMAGE_REF=$(
-  TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-backend:pull" \
-    | jq -r .token
-  ) && \
-  curl -s -H "Authorization: Bearer $TOKEN" \
-       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-backend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
-    .tags 
-    | index($TAG) 
-    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-backend:\($TAG)" else "" end
-  '
-)
-
-TMPDIR=$(mktemp -d) \
-&& trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/backend/manifests/kustomize/overlays/istio" \
-&& ( \
-  cd "$KUSTOM_DIR" \
-  && kustomize edit set image "workspaces-backend=${BACKEND_IMAGE_REF}" \
-  && kustomize build . \
-  | kubectl apply -f - \
-)
-
-# wait for pods to be ready
-kubectl wait pods \
-  --namespace kubeflow-workspaces \
-  --for=condition=ready \
-  --selector app.kubernetes.io/name=workspaces-backend \
-  --timeout=180s
-```
-
-### 3.3 - Deploy `frontend`
-
-Here is a command that:
-- computes the `frontend` GHCR.IO package reference from `NBV2_TARGET_COMMIT` and ensures it exists
-- downloads the `frontend` manifests into a temporary directory
-- replaces the appropriate `image:` field to reference `FRONTEND_IMAGE_REF` environment variable
-- uses `kustomize` to build the manifests
-- applies the manifests to the cluster
-- cleans up the temporary directory on exit
-
-```shell
-FRONTEND_IMAGE_REF=$(
-  TOKEN=$(
-    curl -s "https://ghcr.io/token?scope=repository:kubeflow/notebooks/workspaces-frontend:pull" \
-    | jq -r .token
-  ) && \
-  curl -s -H "Authorization: Bearer $TOKEN" \
-       "https://ghcr.io/v2/kubeflow/notebooks/workspaces-frontend/tags/list" \
-  | jq -r --arg TAG "sha-${NBV2_TARGET_COMMIT}" '
-    .tags 
-    | index($TAG) 
-    | if .!=null then "ghcr.io/kubeflow/notebooks/workspaces-frontend:\($TAG)" else "" end
-  '
-)
-
-TMPDIR=$(mktemp -d) \
-&& trap "rm -rf $TMPDIR" EXIT \
-&& curl -L "https://github.com/kubeflow/notebooks/archive/${NBV2_TARGET_COMMIT}.tar.gz" \
-  | tar -xz -C "$TMPDIR" \
-&& KUSTOM_DIR="$TMPDIR/notebooks-${NBV2_TARGET_COMMIT}/workspaces/frontend/manifests/kustomize/overlays/istio" \
-&& ( \
-  cd "$KUSTOM_DIR" \
-  && kustomize edit set image "workspaces-frontend=${FRONTEND_IMAGE_REF}" \
-  && kustomize build . \
-  | kubectl apply -f - \
-)
-
-# wait for pods to be ready
-kubectl wait pods \
-  --namespace kubeflow-workspaces \
-  --for=condition=ready \
-  --selector app.kubernetes.io/name=workspaces-frontend \
-  --timeout=180s
-```
 
 ## 4 - Resources and Access
 

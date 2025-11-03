@@ -340,6 +340,11 @@ kubectl wait "namespaces/${PROFILE_NAMESPACE}" \
 kubectl create \
   --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
 
+# workspacekind - wait for status to be populated
+kubectl wait workspacekinds/jupyterlab\
+  --for=jsonpath='{.status.workspaces}' \
+  --timeout=60s     
+
 # workspace dependencies - install
 kubectl create \
   --namespace "${PROFILE_NAMESPACE}" \

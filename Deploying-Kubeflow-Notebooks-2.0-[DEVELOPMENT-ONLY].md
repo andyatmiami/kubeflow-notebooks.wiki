@@ -350,7 +350,7 @@ kubectl create \
 # workspace - install
 kubectl create \
   --namespace "${PROFILE_NAMESPACE}" \
-  --filename  "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+  --filename  "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
 
 # workspace - wait for running
 kubectl wait workspaces/jupyterlab-workspace \

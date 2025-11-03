@@ -227,9 +227,9 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 
 ### 3.1 - Prepare Manifests
 
-Explain that there are 3 components...
+👀 Explain that there are 3 components...
 
-Link to github location of refs/shas that are available. 
+👀 Link to github location of refs/shas that are available. 
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
@@ -246,7 +246,7 @@ YQ_FILTER='
   |= with(.[]; select(.image | contains(env(IMAGE))) |= .image = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG))
 '
 
-
+# workspaces-controller
 IMAGE_NAME="workspaces-controller"
 kustomize build "${REPO_URL}/workspaces/controller/config/default?ref=${MANIFESTS_REF}" > "${TMP_MANIFEST_YAML}"
 
@@ -267,6 +267,7 @@ kubectl wait endpoints \
   --selector app.kubernetes.io/name=workspaces-controller \
   --timeout=180s  
 
+# workspaces-backend
 IMAGE_NAME="workspaces-backend"
 kustomize build "${REPO_URL}/workspaces/backend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
 
@@ -280,6 +281,7 @@ kubectl wait pods \
   --selector app.kubernetes.io/name=workspaces-backend \
   --timeout=180s
 
+# workspaces-frontend
 IMAGE_NAME="workspaces-frontend"
 kustomize build "${REPO_URL}/workspaces/frontend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
 
@@ -359,17 +361,7 @@ kubectl wait workspaces/jupyterlab-workspace \
   --timeout=180s 
 ```
 
-### 4.2 - Add entry to `/etc/hosts`
-> [!IMPORTANT]
->
-> Will need to enter your password due to `sudo` command
-
-```shell
-grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" \
-| sudo tee -a /etc/hosts
-```
-
-### 4.3 - Create TLS secret for kubeflow-gateway for HTTPS traffic
+### 4.2 - Create TLS secret for kubeflow-gateway for HTTPS traffic
 
 Here is a command that:
 - generates a self-signed 2048-bit RSA certificate and private key for kubeflow.example.com (valid 1 year) and saves them to a temporary directory.
@@ -416,7 +408,7 @@ kubectl  wait certificate/kubeflow-cert \
   --timeout=60s
 ```
 
-### 4.4 - Update `kubeflow-gateway` resource to enable HTTPS protocol
+### 4.3 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
 ```shell
 kubectl get gateway/kubeflow-gateway \
@@ -441,6 +433,16 @@ kubectl get gateway/kubeflow-gateway \
       }
     ] end' \
 | kubectl apply -f -
+```
+
+### 4.4 - Add entry to `/etc/hosts`
+> [!IMPORTANT]
+>
+> Will need to enter your password due to `sudo` command
+
+```shell
+grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" \
+| sudo tee -a /etc/hosts
 ```
 
 ### 4.5 - Port-forward to `istio-ingressgateway`

@@ -364,11 +364,12 @@ kubectl wait workspaces/jupyterlab-workspace \
   --timeout=180s 
 ```
 
-### 4.2 - Create TLS secret for kubeflow-gateway for HTTPS traffic
+### 4.2 - Enable HTTPS traffic for kubeflow-gateway
 
 🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
+# clusterissuer - install
 kubectl apply -f - <<EOF
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
@@ -378,11 +379,12 @@ spec:
   selfSigned: {}
 EOF
 
-# wait for issuer ready
+# clusterissuer - wait for ready
 kubectl wait clusterissuers/selfsigned-cluster-issuer \
   --for=condition=Ready \
   --timeout=60s
 
+# certificate - install
 kubectl apply -f - <<EOF
 apiVersion: cert-manager.io/v1
 kind: Certificate
@@ -401,18 +403,13 @@ spec:
     kind: ClusterIssuer
 EOF
 
-# wait for certificate ready
+# certificate - wait for ready
 kubectl  wait certificate/kubeflow-cert \
   --namespace=istio-system \
   --for=condition=Ready \
   --timeout=60s
-```
 
-### 4.3 - Update `kubeflow-gateway` resource to enable HTTPS protocol
-
-🎗️ _Explain the "what and why" of the following code block_
-
-```shell
+# kubeflow-gateway - add https server
 kubectl get gateway/kubeflow-gateway \
   --namespace kubeflow \
   --output json \
@@ -437,7 +434,7 @@ kubectl get gateway/kubeflow-gateway \
 | kubectl apply -f -
 ```
 
-### 4.4 - Add entry to `/etc/hosts`
+### 4.3 - Add entry to `/etc/hosts`
 > [!IMPORTANT]
 >
 > Will need to enter your password due to `sudo` command
@@ -449,7 +446,7 @@ grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "
 | sudo tee -a /etc/hosts
 ```
 
-### 4.5 - Port-forward to `istio-ingressgateway`
+### 4.4 - Port-forward to `istio-ingressgateway`
 
 > [!TIP]
 >
@@ -461,7 +458,7 @@ grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "
 kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443
 ```
 
-### 4.6 - Access application in browser
+### 4.5 - Access application in browser
 
 > [!IMPORTANT]
 >

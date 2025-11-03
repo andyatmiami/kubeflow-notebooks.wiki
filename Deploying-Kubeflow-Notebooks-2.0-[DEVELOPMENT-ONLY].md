@@ -227,9 +227,9 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 
 ### 3.1 - Prepare Manifests
 
-🎗️ Explain that there are 3 components...
+🎗️ _Explain that there are 3 components..._
 
-🎗️ Link to github location of refs/shas that are available. 
+🎗️ _Link to github location of refs/shas that are available. _
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
@@ -305,7 +305,7 @@ kubectl wait pods \
 
 ### 4.1 - Prepare Manifests
 
-🎗️ Explain the "what and why" of the following code block
+🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
@@ -361,7 +361,7 @@ kubectl wait workspaces/jupyterlab-workspace \
 
 ### 4.2 - Create TLS secret for kubeflow-gateway for HTTPS traffic
 
-🎗️ Explain the "what and why" of the following code block
+🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
 kubectl apply -f - <<EOF
@@ -405,7 +405,7 @@ kubectl  wait certificate/kubeflow-cert \
 
 ### 4.3 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
-🎗️ Explain the "what and why" of the following code block
+🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
 kubectl get gateway/kubeflow-gateway \
@@ -437,7 +437,7 @@ kubectl get gateway/kubeflow-gateway \
 >
 > Will need to enter your password due to `sudo` command
 
-🎗️ Explain the "what and why" of the following code block
+🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
 grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" \
@@ -450,7 +450,7 @@ grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "
 >
 > This process will run indefinitely in the foreground.  Best to run it in a separate terminal session.
 
-🎗️ Explain the "what and why" of the following code block
+🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
 kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443

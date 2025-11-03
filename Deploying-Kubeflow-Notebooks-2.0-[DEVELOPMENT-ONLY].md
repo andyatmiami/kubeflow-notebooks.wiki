@@ -233,18 +233,24 @@ Link to github location of refs/shas that are available.
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
+REGISTRY_URL="ghcr.io/kubeflow/notebooks"
 MANIFESTS_REF="notebooks-v2"
+TMP_MANIFEST_YAML=$(mktemp)
 
 read -r COMMIT_SHA _ < <(
-  git ls-remote "$REPO_URL.git" "refs/heads/$MANIFESTS_REF" "refs/tags/$MANIFESTS_REF"
+  git ls-remote "${REPO_URL}.git" "refs/heads/${MANIFESTS_REF}" "refs/tags/${MANIFESTS_REF}"
 )
 
-kustomize build "https://github.com/kubeflow/notebooks/workspaces/controller/config/default?ref=$MANIFESTS_REF" \
-  | TAG="$COMMIT_SHA" yq eval-all -P '
-    select(.kind=="Deployment") 
-    | (.spec.template.spec.containers[] | select(.image=="workspaces-controller").image) = "ghcr.io/kubeflow/notebooks/workspaces-controller" + env(COMMIT_SHA)
-  ' \
-  | kubectl apply -f -
+
+IMAGE_NAME="workspaces-controller"
+kustomize build "${REPO_URL}/workspaces/controller/config/default?ref=${MANIFESTS_REF}" > "${TMP_MANIFEST_YAML}"
+
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
+  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
+    | select(.image | contains(env(IMAGE))).image)
+    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
+  ' "${TMP_MANIFEST_YAML}" \
+| kubectl apply -f -
   
 # wait for controller pods to be ready
 kubectl wait pods \
@@ -260,12 +266,15 @@ kubectl wait endpoints \
   --selector app.kubernetes.io/name=workspaces-controller \
   --timeout=180s  
 
-kustomize build "https://github.com/kubeflow/notebooks/workspaces/backend/manifests/kustomize/overlays/istio?ref=$MANIFESTS_REF" \
-  | TAG="$COMMIT_SHA" yq eval-all -P '
-    select(.kind=="Deployment") 
-    | (.spec.template.spec.containers[] | select(.image=="workspaces-backend").image) = "ghcr.io/kubeflow/notebooks/workspaces-backend:" + env(COMMIT_SHA)
-  ' \
-  | kubectl apply -f -
+IMAGE_NAME="workspaces-backend"
+kustomize build "${REPO_URL}/workspaces/backend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
+
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
+  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
+    | select(.image | contains(env(IMAGE))).image)
+    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
+  ' "${TMP_MANIFEST_YAML}" \
+| kubectl apply -f -
   
 # wait for backend pods to be ready
 kubectl wait pods \
@@ -274,12 +283,15 @@ kubectl wait pods \
   --selector app.kubernetes.io/name=workspaces-backend \
   --timeout=180s
 
-kustomize build "https://github.com/kubeflow/notebooks/workspaces/frontend/manifests/kustomize/overlays/istio?ref=$MANIFESTS_REF" \
-  | TAG="$COMMIT_SHA" yq eval-all -P '
-    select(.kind=="Deployment") 
-    | (.spec.template.spec.containers[] | select(.image=="workspaces-frontend").image) = "ghcr.io/kubeflow/notebooks/workspaces-frontend:" + env(COMMIT_SHA)
-  ' \
-  | kubectl apply -f -
+IMAGE_NAME="workspaces-frontend"
+kustomize build "${REPO_URL}/workspaces/frontend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
+
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
+  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
+    | select(.image | contains(env(IMAGE))).image)
+    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
+  ' "${TMP_MANIFEST_YAML}" \
+| kubectl apply -f -
 
 # wait for frontend pods to be ready
 kubectl wait pods \

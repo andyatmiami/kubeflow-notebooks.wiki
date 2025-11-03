@@ -241,15 +241,23 @@ read -r COMMIT_SHA _ < <(
   git ls-remote "${REPO_URL}.git" "refs/heads/${MANIFESTS_REF}" "refs/tags/${MANIFESTS_REF}"
 )
 
+YQ_FILTER='
+  (
+    . 
+    | select(.kind == "Deployment") 
+    | .spec.template.spec.containers[]
+    | select(
+        .image 
+        | contains(env(IMAGE))
+      ).image
+  ) = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
+'
+
 
 IMAGE_NAME="workspaces-controller"
 kustomize build "${REPO_URL}/workspaces/controller/config/default?ref=${MANIFESTS_REF}" > "${TMP_MANIFEST_YAML}"
 
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
-  (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
-    | select(.image | contains(env(IMAGE))).image)
-    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
-  ' "${TMP_MANIFEST_YAML}" \
+REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
 | kubectl apply -f -
   
 # wait for controller pods to be ready
@@ -272,7 +280,7 @@ kustomize build "${REPO_URL}/workspaces/backend/manifests/kustomize/overlays/ist
 REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
   (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
     | select(.image | contains(env(IMAGE))).image)
-    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
+    = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
   ' "${TMP_MANIFEST_YAML}" \
 | kubectl apply -f -
   
@@ -289,7 +297,7 @@ kustomize build "${REPO_URL}/workspaces/frontend/manifests/kustomize/overlays/is
 REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval '
   (. | select(.kind == "Deployment") | .spec.template.spec.containers[]
     | select(.image | contains(env(IMAGE))).image)
-    = env(REGISTRY) + "/" + env(IMAGE) + ":" + env(TAG)
+    = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG)
   ' "${TMP_MANIFEST_YAML}" \
 | kubectl apply -f -
 

@@ -227,9 +227,9 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 
 ### 3.1 - Prepare Manifests
 
-👀 Explain that there are 3 components...
+🎗️ Explain that there are 3 components...
 
-👀 Link to github location of refs/shas that are available. 
+🎗️ Link to github location of refs/shas that are available. 
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
@@ -305,9 +305,7 @@ kubectl wait pods \
 
 ### 4.1 - Prepare Manifests
 
-In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.
-
-Use the following commands to create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
+🎗️ Explain the "what and why" of the following code block
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
@@ -363,10 +361,7 @@ kubectl wait workspaces/jupyterlab-workspace \
 
 ### 4.2 - Create TLS secret for kubeflow-gateway for HTTPS traffic
 
-Here is a command that:
-- generates a self-signed 2048-bit RSA certificate and private key for kubeflow.example.com (valid 1 year) and saves them to a temporary directory.
-- creates a k8s TLS Secret in the `istio-system` `namespace` that contains the generated key/cert pair
-- cleans up the temporary directory on exit
+🎗️ Explain the "what and why" of the following code block
 
 ```shell
 kubectl apply -f - <<EOF
@@ -410,6 +405,8 @@ kubectl  wait certificate/kubeflow-cert \
 
 ### 4.3 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
+🎗️ Explain the "what and why" of the following code block
+
 ```shell
 kubectl get gateway/kubeflow-gateway \
   --namespace kubeflow \
@@ -440,6 +437,8 @@ kubectl get gateway/kubeflow-gateway \
 >
 > Will need to enter your password due to `sudo` command
 
+🎗️ Explain the "what and why" of the following code block
+
 ```shell
 grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "127.0.0.1 kubeflow.example.com" \
 | sudo tee -a /etc/hosts
@@ -450,6 +449,8 @@ grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "
 > [!TIP]
 >
 > This process will run indefinitely in the foreground.  Best to run it in a separate terminal session.
+
+🎗️ Explain the "what and why" of the following code block
 
 ```shell
 kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443

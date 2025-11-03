@@ -229,7 +229,7 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 
 🎗️ _Explain that there are 3 components..._
 
-🎗️ _Link to github location of refs/shas that are available. _
+🎗️ _Link to github location of refs/shas that are available._
 
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"

@@ -343,9 +343,9 @@ kubectl create \
 # workspace dependencies - install
 kubectl create \
   --namespace "${PROFILE_NAMESPACE}" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_home_pvc.yaml" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_data_pvc.yaml" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_secret.yaml"
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspace_home_pvc.yaml" \
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspace_data_pvc.yaml" \
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/common/workspace_secret.yaml"
 
 # workspace - install
 kubectl create \

@@ -299,26 +299,30 @@ kubectl wait pods \
 ---
 
 
-## 4 - Resources and Access
+## 4 - Custom Resources and Access
 
-### 4.1 - Create `WorkspaceKind`
-
-```shell
-kubectl create -f "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
-```
-
-### 4.2 - Create initial `Profile`
+### 4.1 - Prepare Manifests
 
 In order to use Kubeflow Notebooks 2.0 within Central Dashboard, we need a Profile created where `Workspace` custom resources can be deployed.
 
 Use the following commands to create a `nbv2-default-profile` `Profile` custom resource that, amongst other things, will also create a `nbv2-default-profile` namespace to house `Workspace` workloads.
 
 ```shell
+REPO_URL="https://github.com/kubeflow/notebooks"
+REGISTRY_URL="ghcr.io/kubeflow/notebooks"
+MANIFESTS_REF="notebooks-v2"
+PROFILE_NAMESPACE="nbv2-default-profile"
+
+read -r COMMIT_SHA _ < <(
+  git ls-remote "${REPO_URL}.git" "refs/heads/${MANIFESTS_REF}" "refs/tags/${MANIFESTS_REF}"
+)
+
+# profile - install
 cat <<EOF | kubectl apply -f -
 apiVersion: kubeflow.org/v1beta1
 kind: Profile
 metadata:
-  name: nbv2-default-profile
+  name: ${PROFILE_NAMESPACE}
 spec:
   owner:
     kind: User
@@ -327,35 +331,35 @@ spec:
   resourceQuotaSpec: {}
 EOF
 
-# wait for namespace to be active
-kubectl wait namespaces/nbv2-default-profile \
+# profile - wait for namespace to be active
+kubectl wait "namespaces/${PROFILE_NAMESPACE}" \
   --for=jsonpath='{.status.phase}'=Active \
   --timeout=180s
-```
 
-### 4.3 - Create "common" `Workspace` dependent resources
-
-```shell
+# workspacekind - install
 kubectl create \
-  --namespace nbv2-default-profile \
-  --kustomize "https://github.com/kubeflow/notebooks/workspaces/controller/config/samples/common?ref=${NBV2_TARGET_COMMIT}"
-```
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
 
-### 4.4 - Create `Workspace`
-
-```shell
+# workspace dependencies - install
 kubectl create \
-  --namespace nbv2-default-profile \
-  -f  "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+  --namespace "${PROFILE_NAMESPACE}" \
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_home_pvc.yaml" \
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_data_pvc.yaml" \
+  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspaces/controller/config/samples/common/workspace_secret.yaml"
 
-# wait for workspace to be running
+# workspace - install
+kubectl create \
+  --namespace "${PROFILE_NAMESPACE}" \
+  --filename  "https://raw.githubusercontent.com/kubeflow/notebooks/${NBV2_TARGET_COMMIT}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+
+# workspace - wait for running
 kubectl wait workspaces/jupyterlab-workspace \
-  --namespace nbv2-default-profile \
+  --namespace "${PROFILE_NAMESPACE}" \
   --for=jsonpath='{.status.state}=Running' \
   --timeout=180s 
 ```
 
-### 4.5 - Add entry to `/etc/hosts`
+### 4.2 - Add entry to `/etc/hosts`
 > [!IMPORTANT]
 >
 > Will need to enter your password due to `sudo` command
@@ -365,7 +369,7 @@ grep -Eq '^127\.0\.0\.1[[:space:]]+kubeflow\.example\.com$' /etc/hosts || echo "
 | sudo tee -a /etc/hosts
 ```
 
-### 4.6 - Create TLS secret for kubeflow-gateway for HTTPS traffic
+### 4.3 - Create TLS secret for kubeflow-gateway for HTTPS traffic
 
 Here is a command that:
 - generates a self-signed 2048-bit RSA certificate and private key for kubeflow.example.com (valid 1 year) and saves them to a temporary directory.
@@ -412,7 +416,7 @@ kubectl  wait certificate/kubeflow-cert \
   --timeout=60s
 ```
 
-### 4.7 - Update `kubeflow-gateway` resource to enable HTTPS protocol
+### 4.4 - Update `kubeflow-gateway` resource to enable HTTPS protocol
 
 ```shell
 kubectl get gateway/kubeflow-gateway \
@@ -439,7 +443,7 @@ kubectl get gateway/kubeflow-gateway \
 | kubectl apply -f -
 ```
 
-### 4.8 - Port-forward to `istio-ingressgateway`
+### 4.5 - Port-forward to `istio-ingressgateway`
 
 > [!TIP]
 >
@@ -449,7 +453,7 @@ kubectl get gateway/kubeflow-gateway \
 kubectl -n istio-system port-forward svc/istio-ingressgateway 8443:443
 ```
 
-### 4.9 - Access application in browser
+### 4.6 - Access application in browser
 
 > [!IMPORTANT]
 >

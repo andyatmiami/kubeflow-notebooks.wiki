@@ -19,6 +19,7 @@ For more information about Kubeflow Notebook 2.0, please see [`kubeflow/notebook
    - `kubectl` ([install guide](https://kubernetes.io/docs/tasks/tools/install-kubectl/))
    - `kustomize >= 5.5` ([install guide](https://kubectl.docs.kubernetes.io/installation/kustomize/))
    - `jq` ([install guide](https://stedolan.github.io/jq/download/))
+   - `yq` ([install guide](https://github.com/mikefarah/yq?tab=readme-ov-file#install))
 
 ## 1 - Cluster Dependencies & Kubeflow Auth
 
@@ -231,13 +232,61 @@ Explain that there are 3 components...
 Link to github location of refs/shas that are available. 
 
 ```shell
-# make a temp folder (prevent people messing their env up)
+REPO_URL="https://github.com/kubeflow/notebooks"
+MANIFESTS_REF="notebooks-v2"
 
-# download the code using 3 calls to `kustomize localize`
-# https://kubectl.docs.kubernetes.io/references/kustomize/cmd/localize/
+read -r COMMIT_SHA _ < <(
+  git ls-remote "$REPO_URL.git" "refs/heads/$MANIFESTS_REF" "refs/tags/$MANIFESTS_REF"
+)
 
-# update the imsages we care about using 3 calls to `kustomize edit...`
-# ...
+kustomize build "https://github.com/kubeflow/notebooks/workspaces/controller/config/default?ref=$MANIFESTS_REF" \
+  | TAG="$COMMIT_SHA" yq eval-all -P '
+    select(.kind=="Deployment") 
+    | (.spec.template.spec.containers[] | select(.image=="workspaces-controller").image) = "ghcr.io/kubeflow/notebooks/workspaces-controller" + env(COMMIT_SHA)
+  ' \
+  | kubectl apply -f -
+  
+# wait for controller pods to be ready
+kubectl wait pods \
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-controller \
+  --timeout=180s
+
+# wait for controller webhook to be ready
+kubectl wait endpoints \
+  --namespace kubeflow-workspaces \
+  --for=jsonpath='{.subsets[0].addresses[0].targetRef.kind}'=Pod \
+  --selector app.kubernetes.io/name=workspaces-controller \
+  --timeout=180s  
+
+kustomize build "https://github.com/kubeflow/notebooks/workspaces/backend/manifests/kustomize/overlays/istio?ref=$MANIFESTS_REF" \
+  | TAG="$COMMIT_SHA" yq eval-all -P '
+    select(.kind=="Deployment") 
+    | (.spec.template.spec.containers[] | select(.image=="workspaces-backend").image) = "ghcr.io/kubeflow/notebooks/workspaces-backend:" + env(COMMIT_SHA)
+  ' \
+  | kubectl apply -f -
+  
+# wait for backend pods to be ready
+kubectl wait pods \
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-backend \
+  --timeout=180s
+
+kustomize build "https://github.com/kubeflow/notebooks/workspaces/frontend/manifests/kustomize/overlays/istio?ref=$MANIFESTS_REF" \
+  | TAG="$COMMIT_SHA" yq eval-all -P '
+    select(.kind=="Deployment") 
+    | (.spec.template.spec.containers[] | select(.image=="workspaces-frontend").image) = "ghcr.io/kubeflow/notebooks/workspaces-frontend:" + env(COMMIT_SHA)
+  ' \
+  | kubectl apply -f -
+
+# wait for frontend pods to be ready
+kubectl wait pods \
+  --namespace kubeflow-workspaces \
+  --for=condition=ready \
+  --selector app.kubernetes.io/name=workspaces-frontend \
+  --timeout=180s
 ```
 
 ---

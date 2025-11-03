@@ -301,7 +301,7 @@ kubectl wait pods \
 ---
 
 
-## 4 - Custom Resources and Access
+## 4 - Custom Resources and Local Access
 
 ### 4.1 - Prepare Manifests
 

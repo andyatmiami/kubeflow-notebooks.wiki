@@ -324,6 +324,7 @@ GH_HOST="https://github.com"
 REPO_PATH="kubeflow/notebooks"
 RAW_CONTENT_URL="${RAW_CONTENT_HOST}/${REPO_PATH}/${COMMIT_SHA}"
 REPO_URL="${GH_HOST}/${REPO_PATH}"
+SAMPLE_MANIFEST_PATH=workspaces/controller/config/samples
 PROFILE_NAMESPACE="example-profile"
 
 # profile - install
@@ -347,7 +348,7 @@ kubectl wait "namespaces/${PROFILE_NAMESPACE}" \
 
 # workspacekind - install
 kubectl create \
-  --filename "${RAW_CONTENT_URL}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
+  --filename "${RAW_CONTENT_URL}/${SAMPLE_MANIFEST_PATH}/jupyterlab_v1beta1_workspacekind.yaml"
 
 # workspacekind - wait for status to be populated
 kubectl wait workspacekinds/jupyterlab\
@@ -357,12 +358,12 @@ kubectl wait workspacekinds/jupyterlab\
 # workspace dependencies - install
 kubectl apply \
   --namespace "${PROFILE_NAMESPACE}" \
-  --kustomize "${REPO_URL}/workspaces/controller/config/samples/common?ref=054ef4e13e45fb29bb24ca286b10168c1d62350b"
+  --kustomize "${REPO_URL}/${SAMPLE_MANIFEST_PATH}/common?ref=${COMMIT_SHA}"
 
 # workspace - install
 kubectl create \
   --namespace "${PROFILE_NAMESPACE}" \
-  --filename  "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspace.yaml"
+  --filename  "${RAW_CONTENT_URL}/${SAMPLE_MANIFEST_PATH}/jupyterlab_v1beta1_workspace.yaml"
 
 # workspace - wait for running
 kubectl wait workspaces/jupyterlab-workspace \

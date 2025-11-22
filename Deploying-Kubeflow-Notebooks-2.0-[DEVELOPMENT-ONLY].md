@@ -221,6 +221,10 @@ kubectl get configmap "centraldashboard-config" \
  | kubectl apply -f -
 ```
 
+---
+---
+---
+
 ## 3 - Kubeflow Notebooks 2.0
 
 Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repository under the [`notebooks-v2`](https://github.com/kubeflow/notebooks/tree/notebooks-v2) branch.
@@ -303,11 +307,7 @@ kubectl wait pods \
   --for=condition=ready \
   --selector app.kubernetes.io/name=workspaces-frontend \
   --timeout=180s
-
----
----
----
-
+```
 
 ## 4 - Custom Resources and Local Access
 

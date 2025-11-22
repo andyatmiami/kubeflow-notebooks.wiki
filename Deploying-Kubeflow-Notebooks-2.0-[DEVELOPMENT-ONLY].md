@@ -236,9 +236,10 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 🎗️ _Link to github location of refs/shas that are available._
 
 ```shell
+COMMIT_SHA="054ef4e13e45fb29bb24ca286b10168c1d62350b"   # <-- CHANGE THIS
+
 REPO_URL="https://github.com/kubeflow/notebooks"
 REGISTRY_URL="ghcr.io/kubeflow/notebooks"
-COMMIT_SHA="054ef4e13e45fb29bb24ca286b10168c1d62350b"
 TMP_MANIFEST_DIR=$(mktemp -d)
 
 #
@@ -316,17 +317,17 @@ kubectl wait pods \
 🎗️ _Explain the "what and why" of the following code block_
 
 ```shell
-REPO_URL="https://github.com/kubeflow/notebooks"
-REGISTRY_URL="ghcr.io/kubeflow/notebooks"
-MANIFESTS_REF="notebooks-v2"
-PROFILE_NAMESPACE="nbv2-default-profile"
+COMMIT_SHA="054ef4e13e45fb29bb24ca286b10168c1d62350b"   # <-- CHANGE THIS
 
-read -r COMMIT_SHA _ < <(
-  git ls-remote "${REPO_URL}.git" "refs/heads/${MANIFESTS_REF}" "refs/tags/${MANIFESTS_REF}"
-)
+RAW_CONTENT_HOST="https://raw.githubusercontent.com"
+GH_HOST="https://github.com"
+REPO_PATH="kubeflow/notebooks"
+RAW_CONTENT_URL="${RAW_CONTENT_HOST}/${REPO_PATH}/${COMMIT_SHA}"
+REPO_URL="${GH_HOST}/${REPO_PATH}"
+PROFILE_NAMESPACE="example-profile"
 
 # profile - install
-cat <<EOF | kubectl apply -f -
+cat <<EOF | kubectl apply --filename -
 apiVersion: kubeflow.org/v1beta1
 kind: Profile
 metadata:
@@ -346,7 +347,7 @@ kubectl wait "namespaces/${PROFILE_NAMESPACE}" \
 
 # workspacekind - install
 kubectl create \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
+  --filename "${RAW_CONTENT_URL}/workspaces/controller/config/samples/jupyterlab_v1beta1_workspacekind.yaml"
 
 # workspacekind - wait for status to be populated
 kubectl wait workspacekinds/jupyterlab\
@@ -354,11 +355,9 @@ kubectl wait workspacekinds/jupyterlab\
   --timeout=60s     
 
 # workspace dependencies - install
-kubectl create \
+kubectl apply \
   --namespace "${PROFILE_NAMESPACE}" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspace_home_pvc.yaml" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspace_data_pvc.yaml" \
-  --filename "https://raw.githubusercontent.com/kubeflow/notebooks/${COMMIT_SHA}/workspaces/controller/config/samples/common/workspace_secret.yaml"
+  --kustomize "${REPO_URL}/workspaces/controller/config/samples/common?ref=054ef4e13e45fb29bb24ca286b10168c1d62350b"
 
 # workspace - install
 kubectl create \

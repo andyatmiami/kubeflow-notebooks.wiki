@@ -234,24 +234,21 @@ Kubeflow Notebooks 2.0 is developed in the `kubeflow/notebooks` GitHub repositor
 ```shell
 REPO_URL="https://github.com/kubeflow/notebooks"
 REGISTRY_URL="ghcr.io/kubeflow/notebooks"
-MANIFESTS_REF="notebooks-v2"
-TMP_MANIFEST_YAML=$(mktemp)
+COMMIT_SHA="054ef4e13e45fb29bb24ca286b10168c1d62350b"
+TMP_MANIFEST_DIR=$(mktemp -d)
 
-read -r COMMIT_SHA _ < <(
-  git ls-remote "${REPO_URL}.git" "refs/heads/${MANIFESTS_REF}" "refs/tags/${MANIFESTS_REF}"
-)
-
-YQ_FILTER='
-  (. | select(.kind == "Deployment") | .spec.template.spec.containers // []) 
-  |= with(.[]; select(.image | contains(env(IMAGE))) |= .image = env(REGISTRY) + "/" + env(IMAGE) + ":sha-" + env(TAG))
-'
-
+#
 # workspaces-controller
+#
 IMAGE_NAME="workspaces-controller"
-kustomize build "${REPO_URL}/workspaces/controller/config/default?ref=${MANIFESTS_REF}" > "${TMP_MANIFEST_YAML}"
-
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
-| kubectl apply -f -
+KUSTOMIZE_DIR="${TMP_MANIFEST_DIR}/${IMAGE_NAME}"
+MANIFEST_PATH="workspaces/controller/config/default"
+kustomize localize --no-verify "${REPO_URL}/${MANIFEST_PATH}?ref=${COMMIT_SHA}" "${KUSTOMIZE_DIR}"
+(
+  cd "${KUSTOMIZE_DIR}/workspaces/controller/config/manager" || exit 1
+  kustomize edit set image "${IMAGE_NAME}=${REGISTRY_URL}/${IMAGE_NAME}:sha-${COMMIT_SHA}"
+)
+kubectl apply -k "${KUSTOMIZE_DIR}/${MANIFEST_PATH}" 
   
 # wait for controller pods to be ready
 kubectl wait pods \
@@ -267,12 +264,18 @@ kubectl wait endpoints \
   --selector app.kubernetes.io/name=workspaces-controller \
   --timeout=180s  
 
+#
 # workspaces-backend
+#
 IMAGE_NAME="workspaces-backend"
-kustomize build "${REPO_URL}/workspaces/backend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
-
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
-| kubectl apply -f -
+KUSTOMIZE_DIR="${TMP_MANIFEST_DIR}/${IMAGE_NAME}"
+MANIFEST_PATH="workspaces/backend/manifests/kustomize/overlays/istio"
+kustomize localize --no-verify "${REPO_URL}/${MANIFEST_PATH}?ref=${COMMIT_SHA}" "${KUSTOMIZE_DIR}"
+(
+  cd "${KUSTOMIZE_DIR}/${MANIFEST_PATH}" || exit 1
+  kustomize edit set image "${IMAGE_NAME}=${REGISTRY_URL}/${IMAGE_NAME}:sha-${COMMIT_SHA}"
+)
+kubectl apply -k "${KUSTOMIZE_DIR}/${MANIFEST_PATH}" 
   
 # wait for backend pods to be ready
 kubectl wait pods \
@@ -281,12 +284,18 @@ kubectl wait pods \
   --selector app.kubernetes.io/name=workspaces-backend \
   --timeout=180s
 
+#
 # workspaces-frontend
+#
 IMAGE_NAME="workspaces-frontend"
-kustomize build "${REPO_URL}/workspaces/frontend/manifests/kustomize/overlays/istio?ref=${MANIFESTS_REF}" > "$TMP_MANIFEST_YAML"
-
-REGISTRY="${REGISTRY_URL}" IMAGE="${IMAGE_NAME}" TAG="${COMMIT_SHA}" yq eval "${YQ_FILTER}" "${TMP_MANIFEST_YAML}" \
-| kubectl apply -f -
+KUSTOMIZE_DIR="${TMP_MANIFEST_DIR}/${IMAGE_NAME}"
+MANIFEST_PATH="workspaces/frontend/manifests/kustomize/overlays/istio"
+kustomize localize --no-verify "${REPO_URL}/${MANIFEST_PATH}?ref=${COMMIT_SHA}" "${KUSTOMIZE_DIR}"
+(
+  cd "${KUSTOMIZE_DIR}/${MANIFEST_PATH}" || exit 1
+  kustomize edit set image "${IMAGE_NAME}=${REGISTRY_URL}/${IMAGE_NAME}:sha-${COMMIT_SHA}"
+)
+kubectl apply -k "${KUSTOMIZE_DIR}/${MANIFEST_PATH}" 
 
 # wait for frontend pods to be ready
 kubectl wait pods \
@@ -294,7 +303,6 @@ kubectl wait pods \
   --for=condition=ready \
   --selector app.kubernetes.io/name=workspaces-frontend \
   --timeout=180s
-```
 
 ---
 ---
